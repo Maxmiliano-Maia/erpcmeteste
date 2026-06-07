@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Educação Permanente - CME</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .educ-container { max-width: 1200px; margin: 20px auto; padding: 0 20px; }
+    .card { background: #f8f9fa; border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .form-group { margin-bottom: 15px; }
+    .form-group label { display: block; font-weight: bold; margin-bottom: 5px; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 6px; }
+    table { width: 100%; border-collapse: collapse; background: white; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+    th { background: #343a40; color: white; }
+    .btn { padding: 8px 16px; border-radius: 6px; cursor: pointer; border: none; }
+    .btn-primary { background: #007bff; color: white; }
+    .btn-success { background: #28a745; color: white; }
+    .btn-danger { background: #dc3545; color: white; }
+    .btn-warning { background: #ffc107; color: #333; }
+    .btn-secondary { background: #6c757d; color: white; }
+    .badge { display: inline-block; padding: 4px 8px; border-radius: 12px; font-size: 12px; }
+    .badge-success { background: #28a745; color: white; }
+    .badge-warning { background: #ffc107; color: #333; }
+    .modal { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); justify-content:center; align-items:center; z-index:10000; }
+    .modal-content { background:white; padding:20px; border-radius:12px; width:500px; max-width:90%; }
+    .certificado { font-family: 'Times New Roman', serif; text-align: center; padding: 40px; border: 2px solid #ddd; border-radius: 12px; background: #fff; }
+    .certificado h2 { color: #2c3e50; }
+    .certificado h3 { color: #16a085; }
+    .certificado p { margin: 15px 0; }
+    .certificado-footer { margin-top: 30px; font-size: 12px; color: #7f8c8d; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="logo">🎓 Educação Permanente</div>
+    <div class="menu">
+  <!-- Dropdown Fluxo -->
+  <div class="dropdown-menu">
+    <span>📦 Fluxo</span>
+    <div class="dropdown-content">
+      <span onclick="window.location.href='index.html'">📦 Fluxo de Materiais</span>
+      <span onclick="window.location.href='materiais_cadastro.html'">📋 Catálogo</span>
+      <span onclick="window.location.href='kits_gerenciamento.html'">💼 Kits</span>
+      <span onclick="window.location.href='kits_cirurgicos.html'">⚕️ Montagem de Kits</span>
+      <span onclick="window.location.href='lotes.html'">🏷️ Gestão de Lotes</span>
+      <span onclick="window.location.href='estoque.html'">🏗️ Estoque</span>
+    </div>
+  </div>
+
+  <!-- Dropdown Processos -->
+  <div class="dropdown-menu">
+    <span>⚙️ Processos</span>
+    <div class="dropdown-content">
+      <span onclick="window.location.href='esterilizacao.html'">🔬 Esterilização</span>
+      <span onclick="window.location.href='equipamentos.html'">🔧 Equipamentos</span>
+    </div>
+  </div>
+
+  <!-- Dropdown Qualidade -->
+  <div class="dropdown-menu">
+    <span>📋 Qualidade</span>
+    <div class="dropdown-content">
+      <span onclick="window.location.href='nao_conformidades.html'">⚠️ Não Conformidades</span>
+      <span onclick="window.location.href='pops_checklists.html'">📋 POPs e Checklists</span>
+      <span onclick="window.location.href='educacao_permanente.html'">📚 Educação</span>
+    </div>
+  </div>
+
+  <!-- Dropdown Monitoramento -->
+  <div class="dropdown-menu">
+    <span>📊 Monitoramento</span>
+    <div class="dropdown-content">
+      <span onclick="window.location.href='dashboard.html'">📊 Painel Gerencial</span>
+      <span onclick="window.location.href='relatorios.html'">📈 Relatórios</span>
+      <span onclick="window.location.href='logs_auditoria.html'">📜 Auditoria</span>
+      <span onclick="window.location.href='rastreamento_paciente.html'">👤 Rastreamento</span>
+    </div>
+  </div>
+
+  <!-- Dropdown Admin (aparece apenas se isAdmin) -->
+  <div class="dropdown-menu" id="adminMenu" style="display:none;">
+    <span>⚙️ Admin</span>
+    <div class="dropdown-content">
+      <span onclick="window.location.href='configuracoes.html'">⚙️ Configurações</span>
+      <span onclick="window.location.href='usuarios.html'">👥 Funcionários</span>
+    </div>
+  </div>
+</div>
+    <div class="usuario" id="usuarioMenu">
+      <span id="nomeUsuario">Usuário</span> ▼
+      <div class="dropdown" id="dropdownMenu">
+        <div id="meuPerfil" onclick="window.location.href='perfil.html'">👤 Meu Perfil</div>
+        <div id="btnSistema" style="display:none;">⚙️ Configurações</div>
+        <div id="btnUsuarios" style="display:none;">👥 Gerenciar Funcionários</div>
+        <div id="logout">🚪 Sair</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="educ-container">
+    <h1>🎓 Educação Permanente - CME</h1>
+
+    <div style="margin-bottom: 20px;">
+      <button id="btnGerenciarTrilhas" class="btn btn-primary">📚 Gerenciar Trilhas</button>
+      <button id="btnGerenciarCapacitacoes" class="btn btn-success">📖 Gerenciar Capacitações</button>
+      <button id="btnMinhasCapacitacoes" class="btn btn-warning">👩‍🏫 Minhas Capacitações</button>
+    </div>
+
+    <!-- Trilhas -->
+    <div id="painelTrilhas" class="card" style="display:none;">
+      <h2>📂 Trilhas de Capacitação</h2>
+      <div class="form-group">
+        <label>Nova Trilha</label>
+        <input type="text" id="novaTrilhaNome" placeholder="Ex: Esterilização Avançada">
+        <textarea id="novaTrilhaDesc" placeholder="Descrição (opcional)"></textarea>
+        <button id="btnAdicionarTrilha" class="btn btn-primary">➕ Adicionar</button>
+      </div>
+      <table id="tabelaTrilhas">
+        <thead><tr><th>Nome</th><th>Descrição</th><th>Ações</th></tr></thead>
+        <tbody id="tbodyTrilhas"></tbody>
+      </table>
+    </div>
+
+    <!-- Capacitações -->
+    <div id="painelCapacitacoes" class="card" style="display:none;">
+      <h2>📖 Capacitações</h2>
+      <div id="formCapacitacao" style="border-bottom:1px solid #ccc; margin-bottom:15px; padding-bottom:15px;">
+        <h3 id="formCapTitle">Nova Capacitação</h3>
+        <input type="hidden" id="capId">
+        <div class="form-group"><label>Título</label><input type="text" id="capTitulo"></div>
+        <div class="form-group"><label>Descrição</label><textarea id="capDescricao" rows="2"></textarea></div>
+        <div class="form-group"><label>Carga Horária (horas)</label><input type="number" id="capCargaHoraria" step="0.5"></div>
+        <div class="form-group"><label>Trilha</label><select id="capTrilhaId"></select></div>
+        <div class="form-group"><label>Data de Realização</label><input type="date" id="capData"></div>
+        <div><button id="btnSalvarCapacitacao" class="btn btn-primary">Salvar</button> <button id="btnCancelarCap" class="btn btn-secondary">Cancelar</button></div>
+      </div>
+      <table id="tabelaCapacitacoes">
+        <thead><tr><th>Título</th><th>Trilha</th><th>Carga Horária</th><th>Data</th><th>Ações</th></tr></thead>
+        <tbody id="tbodyCapacitacoes"></tbody>
+      </table>
+    </div>
+
+    <!-- Minhas Capacitações (inscrição e conclusão) -->
+    <div id="painelMinhas" class="card" style="display:none;">
+      <h2>👩‍🏫 Minhas Capacitações</h2>
+      <table id="tabelaMinhas">
+        <thead><tr><th>Capacitação</th><th>Trilha</th><th>Status</th><th>Data Inscrição</th><th>Conclusão</th><th>Ações</th></tr></thead>
+        <tbody id="tbodyMinhas"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Modal de Certificado -->
+  <div id="modalCertificado" class="modal">
+    <div class="modal-content" style="width: 600px;">
+      <div id="certificadoHtml" class="certificado">
+        <!-- conteúdo gerado via JS -->
+      </div>
+      <div style="text-align:center; margin-top:20px;">
+        <button id="btnImprimirCertificado" class="btn btn-primary">🖨️ Imprimir / Salvar PDF</button>
+        <button id="btnFecharCertificado" class="btn btn-secondary">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="educacao_permanente.js"></script>
+</body>
+</html>

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Painel Gerencial - CME</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  
+  <div class="topbar">
+    <div class="logo">
+      📊 Painel Gerencial
+    </div>
+    <div class="menu">
+  <!-- Dropdown Fluxo -->
+  <div class="dropdown-menu">
+    <span>📦 Fluxo</span>
+    <div class="dropdown-content">
+      <span onclick="window.location.href='index.html'">📦 Fluxo de Materiais</span>
+      <span onclick="window.location.href='materiais_cadastro.html'">📋 Catálogo</span>
+      <span onclick="window.location.href='kits_gerenciamento.html'">💼 Kits</span>
+      <span onclick="window.location.href='kits_cirurgicos.html'">⚕️ Montagem de Kits</span>
+      <span onclick="window.location.href='lotes.html'">🏷️ Gestão de Lotes</span>
+      <span onclick="window.location.href='estoque.html'">🏗️ Estoque</span>
+    </div>
+  </div>
+
+  <!-- Dropdown Processos -->
+  <div class="dropdown-menu">
+    <span>⚙️ Processos</span>
+    <div class="dropdown-content">
+      <span onclick="window.location.href='esterilizacao.html'">🔬 Esterilização</span>
+      <span onclick="window.location.href='equipamentos.html'">🔧 Equipamentos</span>
+    </div>
+  </div>
+
+  <!-- Dropdown Qualidade -->
+  <div class="dropdown-menu">
+    <span>📋 Qualidade</span>
+    <div class="dropdown-content">
+      <span onclick="window.location.href='nao_conformidades.html'">⚠️ Não Conformidades</span>
+      <span onclick="window.location.href='pops_checklists.html'">📋 POPs e Checklists</span>
+      <span onclick="window.location.href='educacao_permanente.html'">📚 Educação</span>
+    </div>
+  </div>
+
+  <!-- Dropdown Monitoramento -->
+  <div class="dropdown-menu">
+    <span>📊 Monitoramento</span>
+    <div class="dropdown-content">
+      <span onclick="window.location.href='dashboard.html'">📊 Painel Gerencial</span>
+      <span onclick="window.location.href='relatorios.html'">📈 Relatórios</span>
+      <span onclick="window.location.href='logs_auditoria.html'">📜 Auditoria</span>
+      <span onclick="window.location.href='rastreamento_paciente.html'">👤 Rastreamento</span>
+    </div>
+  </div>
+
+
+</div>
+    <div class="usuario" id="usuarioMenu">
+      <span id="nomeUsuario">Usuário</span> ▼
+      <div class="dropdown" id="dropdownMenu">
+        <div id="meuPerfil" onclick="window.location.href='perfil.html'">👤 Meu Perfil</div>
+        <div onclick="window.location.href='configuracoes.html'">⚙️ Configurações</div>
+        <div id="btnUsuarios" style="display:none;">👥 Gerenciar Funcionários</div>
+        <div id="logout">🚪 Sair</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dashboard-container">
+    <div class="dashboard-header">
+      <h1>📊 Painel Gerencial CME</h1>
+      <p>Visão estratégica do Centro de Material e Esterilização</p>
+      <button class="refresh-btn" id="btnRefresh">🔄 Atualizar Dados</button>
+    </div>
+
+    <!-- Alertas em tempo real -->
+    <div id="alertasRealtime" class="alerts-container alert-critical">
+      <div class="alert-item">
+        <span class="alert-icon">⚠️</span>
+        <span class="alert-message"><strong>ALERTA CRÍTICO:</strong> Carregando alertas...</span>
+      </div>
+    </div>
+
+    <!-- Grid principal -->
+    <div class="cards-grid">
+      <!-- Lotes próximos do vencimento -->
+      <div class="card">
+        <div class="card-header">
+          <h3>📦 Lotes Próximos ao Vencimento</h3>
+          <span class="icon">⏰</span>
+        </div>
+        <div class="card-content">
+          <div id="lotesVencimento" class="item-list">
+            <li>Carregando...</li>
+          </div>
+        </div>
+      </div>
+
+      <!-- Processos em andamento -->
+      <div class="card">
+        <div class="card-header">
+          <h3>🔄 Processos em Andamento</h3>
+          <span class="icon">⚙️</span>
+        </div>
+        <div class="card-content">
+          <div id="processosAndamento" class="item-list">
+            <li>Carregando...</li>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resumo de Estoque -->
+      <div class="card">
+        <div class="card-header">
+          <h3>📊 Resumo de Estoque</h3>
+          <span class="icon">📈</span>
+        </div>
+        <div class="card-content">
+          <div id="resumoEstoque">
+            <div class="big-number" id="totalMateriais">0</div>
+            <div>materiais no sistema</div>
+            <div id="detalhesEstoque" style="margin-top: 10px; font-size: 12px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Segunda linha - Indicadores -->
+    <div class="two-columns">
+      <div class="card">
+        <div class="card-header">
+          <h3>📈 Indicadores do CME</h3>
+          <span class="icon">📊</span>
+        </div>
+        <div class="card-content">
+          <div id="indicadores">
+            <div class="indicator">
+              <div class="indicator-label">
+                <span>Taxa de Ocupação</span>
+                <span id="taxaOcupacao">0%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" id="progressOcupacao" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="indicator">
+              <div class="indicator-label">
+                <span>Eficiência do Processo</span>
+                <span id="eficiencia">0%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" id="progressEficiencia" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="indicator">
+              <div class="indicator-label">
+                <span>Materiais Esterilizados</span>
+                <span id="esterilizadosMes">0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>🔧 Alertas de Manutenção</h3>
+          <span class="icon">⚠️</span>
+        </div>
+        <div class="card-content">
+          <div id="alertasManutencao" class="item-list">
+            <li>Nenhum alerta de manutenção</li>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Acesso rápido -->
+    <div class="card">
+      <div class="card-header">
+        <h3>🚀 Acesso Rápido</h3>
+        <span class="icon">⚡</span>
+      </div>
+      <div class="quick-access">
+        <div class="quick-btn" onclick="window.location.href='index.html'">
+          <span class="emoji">📦</span>
+          <span>Fluxo de Materiais</span>
+        </div>
+        <div class="quick-btn" onclick="window.location.href='usuarios.html'">
+          <span class="emoji">👥</span>
+          <span>Gerenciar Usuários</span>
+        </div>
+        <div class="quick-btn" id="btnRelatorio">
+          <span class="emoji">📄</span>
+          <span>Relatório Mensal</span>
+        </div>
+        <div class="quick-btn" onclick="window.location.href='lotes.html'">
+          <span class="emoji">🔍</span>
+          <span>Consultar Lotes</span>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+  <div class="card-header"><h3>⚠️ Não conformidades</h3></div>
+  <div class="card-content">
+    <div id="taxaNC">0%</div>
+    <div>Taxa de não conformidade (últimos 30 dias)</div>
+  </div>
+</div>
+  </div>
+
+  <script type="module" src="dashboard.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</body>
+</html>

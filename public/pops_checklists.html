@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>POPs e Checklists - CME</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .pop-container {
+      max-width: 1200px;
+      margin: 20px auto;
+      padding: 0 20px;
+    }
+    .card {
+      background: #f8f9fa;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .form-group { margin-bottom: 15px; }
+    .form-group label { display: block; font-weight: bold; margin-bottom: 5px; }
+    .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 6px; }
+    table { width: 100%; border-collapse: collapse; background: white; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+    th { background: #343a40; color: white; }
+    .btn { padding: 8px 16px; border-radius: 6px; cursor: pointer; border: none; }
+    .btn-primary { background: #007bff; color: white; }
+    .btn-success { background: #28a745; color: white; }
+    .btn-danger { background: #dc3545; color: white; }
+    .btn-warning { background: #ffc107; color: #333; }
+    .btn-secondary { background: #6c757d; color: white; }
+    .badge { display: inline-block; padding: 4px 8px; border-radius: 12px; font-size: 12px; }
+    .badge-success { background: #28a745; color: white; }
+    .badge-warning { background: #ffc107; color: #333; }
+    .modal { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); justify-content:center; align-items:center; z-index:10000; }
+    .modal-content { background:white; padding:20px; border-radius:12px; width:500px; max-width:90%; }
+    .etapas-list { margin-top: 10px; }
+    .etapa-item { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .etapa-item input { flex: 1; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="logo">📋 POPs e Checklists</div>
+    <div class="menu">
+      <!-- Dropdown Fluxo -->
+      <div class="dropdown-menu">
+        <span>📦 Fluxo</span>
+        <div class="dropdown-content">
+          <span onclick="window.location.href='index.html'">📦 Fluxo de Materiais</span>
+          <span onclick="window.location.href='materiais_cadastro.html'">📋 Catálogo</span>
+          <span onclick="window.location.href='kits_gerenciamento.html'">💼 Kits</span>
+          <span onclick="window.location.href='kits_cirurgicos.html'">⚕️ Montagem de Kits</span>
+          <span onclick="window.location.href='lotes.html'">🏷️ Gestão de Lotes</span>
+          <span onclick="window.location.href='estoque.html'">🏗️ Estoque</span>
+        </div>
+      </div>
+
+      <!-- Dropdown Processos -->
+      <div class="dropdown-menu">
+        <span>⚙️ Processos</span>
+        <div class="dropdown-content">
+          <span onclick="window.location.href='esterilizacao.html'">🔬 Esterilização</span>
+          <span onclick="window.location.href='equipamentos.html'">🔧 Equipamentos</span>
+        </div>
+      </div>
+
+      <!-- Dropdown Qualidade -->
+      <div class="dropdown-menu">
+        <span>📋 Qualidade</span>
+        <div class="dropdown-content">
+          <span onclick="window.location.href='nao_conformidades.html'">⚠️ Não Conformidades</span>
+          <span onclick="window.location.href='pops_checklists.html'">📋 POPs e Checklists</span>
+          <span onclick="window.location.href='educacao_permanente.html'">📚 Educação</span>
+        </div>
+      </div>
+
+      <!-- Dropdown Monitoramento -->
+      <div class="dropdown-menu">
+        <span>📊 Monitoramento</span>
+        <div class="dropdown-content">
+          <span onclick="window.location.href='dashboard.html'">📊 Painel Gerencial</span>
+          <span onclick="window.location.href='relatorios.html'">📈 Relatórios</span>
+          <span onclick="window.location.href='logs_auditoria.html'">📜 Auditoria</span>
+          <span onclick="window.location.href='rastreamento_paciente.html'">👤 Rastreamento</span>
+        </div>
+      </div>
+
+      <!-- Dropdown Admin (aparece apenas se isAdmin) -->
+      <div class="dropdown-menu" id="adminMenu" style="display:none;">
+        <span>⚙️ Admin</span>
+        <div class="dropdown-content">
+          <span onclick="window.location.href='configuracoes.html'">⚙️ Configurações</span>
+          <span onclick="window.location.href='usuarios.html'">👥 Funcionários</span>
+        </div>
+      </div>
+    </div>
+    <div class="usuario" id="usuarioMenu">
+      <span id="nomeUsuario">Usuário</span> ▼
+      <div class="dropdown" id="dropdownMenu">
+        <div id="meuPerfil" onclick="window.location.href='perfil.html'">👤 Meu Perfil</div>
+        <div id="btnSistema" style="display:none;" onclick="window.location.href='sistema.html'">⚙️ Configurações</div>
+        <div id="btnUsuarios" style="display:none;" onclick="window.location.href='usuarios.html'">👥 Gerenciar Funcionários</div>
+        <div id="logout">🚪 Sair</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pop-container">
+    <h1>📌 Procedimentos Operacionais Padrão (POPs)</h1>
+
+    <!-- Botões para alternar visão -->
+    <div style="margin-bottom: 20px;">
+      <button id="btnListarPOPs" class="btn btn-primary">📋 Listar POPs</button>
+      <button id="btnNovoPOP" class="btn btn-success">➕ Novo POP</button>
+      <button id="btnExecutarChecklist" class="btn btn-warning">✅ Executar Checklist</button>
+      <button id="btnHistoricoChecklists" class="btn btn-secondary">📜 Histórico de Checklists</button>
+    </div>
+
+    <!-- Formulário de POP (cadastro/edição) -->
+    <div id="formPOP" class="card" style="display: none;">
+      <h2 id="formPOPTitle">✏️ Cadastrar POP</h2>
+      <input type="hidden" id="popId">
+      <div class="form-group">
+        <label>Título *</label>
+        <input type="text" id="popTitulo">
+      </div>
+      <div class="form-group">
+        <label>Descrição</label>
+        <textarea id="popDescricao" rows="3" placeholder="Descrição resumida do procedimento"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Observações / Instruções adicionais</label>
+        <textarea id="popObservacoes" rows="3" placeholder="Informações importantes, referências, cuidados especiais..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>Versão</label>
+        <input type="number" id="popVersao" value="1" step="0.1">
+      </div>
+      <div class="form-group">
+        <label>Etapas (uma por linha, ordem automática)</label>
+        <textarea id="popEtapas" rows="5" placeholder="Ex: 1. Preparar material&#10;2. Higienizar&#10;3. Esterilizar"></textarea>
+        <small>Separe cada etapa por linha. A ordem será a sequência.</small>
+      </div>
+      <div class="form-group">
+      <label>PDF do POP (opcional)</label>
+      <button type="button" id="btnAnexoPDF" class="btn-secondary" style="background:#6c757d;">📎 Anexar PDF</button>
+      <div id="anexoAtual"></div>
+    </div>
+      <div>
+        <button id="btnSalvarPOP" class="btn btn-primary">💾 Salvar</button>
+        <button id="btnCancelarPOP" class="btn btn-secondary">Cancelar</button>
+      </div>
+    </div>
+
+    <!-- Lista de POPs -->
+    <div id="listaPOPs" class="card">
+      <h2>📂 POPs Cadastrados</h2>
+      <table id="tabelaPOPs">
+        <thead>
+          <tr><th>Título</th><th>Versão</th><th>Etapas</th><th>Ações</th></tr>
+        </thead>
+        <tbody id="tbodyPOPs"></tbody>
+      </table>
+    </div>
+
+    <!-- Modal para executar checklist -->
+    <div id="modalChecklist" class="modal">
+      <div class="modal-content">
+        <h3>✅ Executar Checklist</h3>
+        <div class="form-group">
+          <label>Selecione o POP</label>
+          <select id="checklistPOP"></select>
+        </div>
+        <div id="checklistEtapasPanel" style="margin-top: 15px;"></div>
+        <div class="form-group">
+          <label>Assinatura do profissional (nome completo)</label>
+          <input type="text" id="assinaturaNome" placeholder="Nome completo">
+        </div>
+        <div class="form-group">
+          <label>Observações gerais do checklist</label>
+          <textarea id="checklistObservacao" rows="2" placeholder="Comentários adicionais..."></textarea>
+        </div>
+        <div style="margin-top: 20px;">
+          <button id="btnConcluirChecklist" class="btn btn-success">✅ Concluir e Assinar</button>
+          <button id="btnFecharChecklist" class="btn btn-secondary">Fechar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal de histórico -->
+    <div id="modalHistorico" class="modal">
+      <div class="modal-content" style="width: 800px; max-height: 80vh; overflow-y: auto;">
+        <h3>📜 Histórico de Checklists</h3>
+        <div id="historicoLista" style="margin-top: 15px;"></div>
+        <button id="btnFecharHistorico" class="btn btn-secondary" style="margin-top: 20px;">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="pops_checklists.js"></script>
+</body>
+</html>

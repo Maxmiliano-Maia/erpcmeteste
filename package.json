@@ -1,0 +1,30 @@
+{
+  "name": "sisgestcme",
+  "version": "1.0.0",
+  "description": "Sistema de Controle de Materiais - CME",
+  "type": "module",
+  "scripts": {
+    "lint": "eslint sisgestcme/**/*.js",
+    "lint:fix": "eslint sisgestcme/**/*.js --fix",
+    "format": "prettier --write \"sisgestcme/**/*.js\"",
+    "format:check": "prettier --check \"sisgestcme/**/*.js\"",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage"
+  },
+  "keywords": [
+    "cme",
+    "hospital",
+    "materiais",
+    "esterilização"
+  ],
+  "author": "SISGESTCME Team",
+  "license": "MIT",
+  "devDependencies": {
+    "eslint": "^8.56.0",
+    "prettier": "^3.1.1",
+    "jest": "^29.7.0",
+    "@babel/preset-env": "^7.23.5",
+    "babel-jest": "^29.7.0"
+  }
+}

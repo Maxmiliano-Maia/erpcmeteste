@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Logs de Auditoria - CME</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .filtros-auditoria {
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+    .tabela-logs {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+    }
+    .tabela-logs th, .tabela-logs td {
+      border: 1px solid #ddd;
+      padding: 8px;
+      text-align: left;
+      font-size: 13px;
+    }
+    .tabela-logs th {
+      background: #343a40;
+      color: white;
+    }
+    pre {
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      max-width: 300px;
+    }
+    /* Estilos básicos para o dropdown do usuário (caso o style.css não tenha) */
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="logo">🔍 Logs de Auditoria</div>
+    <div class="menu">
+      <!-- Dropdown Fluxo -->
+      <div class="dropdown-menu">
+        <span>📦 Fluxo</span>
+        <div class="dropdown-content">
+          <span onclick="window.location.href='index.html'">📦 Fluxo de Materiais</span>
+          <span onclick="window.location.href='materiais_cadastro.html'">📋 Catálogo</span>
+          <span onclick="window.location.href='kits_gerenciamento.html'">💼 Kits</span>
+          <span onclick="window.location.href='kits_cirurgicos.html'">⚕️ Montagem de Kits</span>
+          <span onclick="window.location.href='lotes.html'">🏷️ Gestão de Lotes</span>
+          <span onclick="window.location.href='estoque.html'">🏗️ Estoque</span>
+        </div>
+      </div>
+
+      <!-- Dropdown Processos -->
+      <div class="dropdown-menu">
+        <span>⚙️ Processos</span>
+        <div class="dropdown-content">
+          <span onclick="window.location.href='esterilizacao.html'">🔬 Esterilização</span>
+          <span onclick="window.location.href='equipamentos.html'">🔧 Equipamentos</span>
+        </div>
+      </div>
+
+      <!-- Dropdown Qualidade -->
+      <div class="dropdown-menu">
+        <span>📋 Qualidade</span>
+        <div class="dropdown-content">
+          <span onclick="window.location.href='nao_conformidades.html'">⚠️ Não Conformidades</span>
+          <span onclick="window.location.href='pops_checklists.html'">📋 POPs e Checklists</span>
+          <span onclick="window.location.href='educacao_permanente.html'">📚 Educação</span>
+        </div>
+      </div>
+
+      <!-- Dropdown Monitoramento -->
+      <div class="dropdown-menu">
+        <span>📊 Monitoramento</span>
+        <div class="dropdown-content">
+          <span onclick="window.location.href='dashboard.html'">📊 Painel Gerencial</span>
+          <span onclick="window.location.href='relatorios.html'">📈 Relatórios</span>
+          <span onclick="window.location.href='logs_auditoria.html'">📜 Auditoria</span>
+          <span onclick="window.location.href='rastreamento_paciente.html'">👤 Rastreamento</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- MENU DO USUÁRIO CORRIGIDO (com logout) -->
+    <div class="usuario" id="usuarioMenu">
+      <span id="nomeUsuario">Usuário</span> ▼
+      <div class="dropdown" id="dropdownMenu">
+        <div id="meuPerfil" onclick="window.location.href='perfil.html'">👤 Meu Perfil</div>
+        <div id="btnConfiguracoes" onclick="window.location.href='configuracoes.html'">⚙️ Configurações</div>
+        <div id="btnUsuarios" style="display:none;" onclick="window.location.href='usuarios.html'">👥 Gerenciar Funcionários</div>
+        <div id="logout">🚪 Sair</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dashboard-container">
+    <h1>📜 Trilha de Auditoria</h1>
+    
+    <div class="filtros-auditoria">
+      <input type="date" id="dataInicio" placeholder="Data início">
+      <input type="date" id="dataFim" placeholder="Data fim">
+      <input type="text" id="filtroUsuario" placeholder="Usuário (email)">
+      <select id="filtroAcao">
+        <option value="">Todas as ações</option>
+        <option value="movimentar_material">Movimentar Material</option>
+        <option value="excluir_material">Excluir Material</option>
+        <option value="cadastrar_material">Cadastrar Material</option>
+        <option value="vincular_paciente">Vincular Paciente</option>
+        <option value="login">Login</option>
+        <option value="logout">Logout</option>
+      </select>
+      <button id="btnFiltrar">🔍 Filtrar</button>
+      <button id="btnExportarCSV">📄 Exportar CSV</button>
+    </div>
+
+    <div style="overflow-x: auto;">
+      <div id="logsContainer">Carregando logs...</div>
+    </div>
+  </div>
+
+  <script type="module" src="logs_auditoria.js"></script>
+</body>
+</html>

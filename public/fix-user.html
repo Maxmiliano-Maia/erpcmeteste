@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Corrigir Usuário</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 600px;
+      margin: 50px auto;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+    button {
+      background: #1976d2;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+      margin: 5px;
+    }
+    button:hover {
+      background: #1565c0;
+    }
+    .danger {
+      background: #dc3545;
+    }
+    .danger:hover {
+      background: #c82333;
+    }
+    .success {
+      background: #28a745;
+    }
+    .success:hover {
+      background: #218838;
+    }
+    pre {
+      background: #f4f4f4;
+      padding: 10px;
+      border-radius: 5px;
+      overflow-x: auto;
+      font-size: 12px;
+    }
+    .status {
+      padding: 10px;
+      border-radius: 5px;
+      margin: 10px 0;
+    }
+    .status-ok {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+    .status-error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+    .status-warning {
+      background: #fff3cd;
+      color: #856404;
+      border: 1px solid #ffeeba;
+    }
+    input {
+      width: 100%;
+      padding: 8px;
+      margin: 5px 0 15px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+    }
+    label {
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h1>🔧 Ferramenta de Correção de Usuários</h1>
+  
+  <div class="card">
+    <h2>1. Verificar Usuários no Banco de Dados</h2>
+    <button id="btnVerificar">Verificar Usuários no DB</button>
+    <div id="usuariosDB"></div>
+  </div>
+
+  <div class="card">
+    <h2>2. Verificar Usuários no Authentication</h2>
+    <button id="btnVerificarAuth">Verificar Usuários no Auth</button>
+    <div id="usuariosAuth"></div>
+  </div>
+
+  <div class="card">
+    <h2>3. Criar Usuário no Authentication (a partir do DB)</h2>
+    <label>Email do usuário que está no DB:</label>
+    <input type="email" id="emailCorrigir" placeholder="exemplo@email.com">
+    <label>Nova senha:</label>
+    <input type="password" id="novaSenha" placeholder="Digite uma senha">
+    <button id="btnCriarAuth" class="success">Criar no Authentication</button>
+  </div>
+
+  <div class="card">
+    <h2>4. Registrar Novo Usuário (Auth + DB)</h2>
+    <label>Nome:</label>
+    <input type="text" id="novoNome" placeholder="Nome completo">
+    <label>Email:</label>
+    <input type="email" id="novoEmail" placeholder="Email">
+    <label>Senha:</label>
+    <input type="password" id="novoSenha" placeholder="Senha (mínimo 6 caracteres)">
+    <label>Área:</label>
+    <select id="novaArea">
+      <option value="admin">Admin</option>
+      <option value="expurgo">Expurgo</option>
+      <option value="preparo">Preparo</option>
+      <option value="organizacao">Organização</option>
+    </select>
+    <button id="btnRegistrar" class="success">Registrar Usuário</button>
+  </div>
+
+  <div class="card">
+    <h2>5. Testar Login</h2>
+    <label>Email:</label>
+    <input type="email" id="testeEmail" placeholder="Email">
+    <label>Senha:</label>
+    <input type="password" id="testeSenha" placeholder="Senha">
+    <button id="btnTestarLogin">Testar Login</button>
+    <div id="resultadoLogin"></div>
+  </div>
+
+  <div class="card">
+    <button id="btnVoltar">Voltar para o Sistema</button>
+  </div>
+
+  <script type="module">
+    import { auth, db } from './firebase.js';
+    import { 
+      signInWithEmailAndPassword, 
+      createUserWithEmailAndPassword,
+      fetchSignInMethodsForEmail
+    } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+    import { ref, get, set } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js';
+
+    // 1. Verificar usuários no Banco de Dados
+    document.getElementById('btnVerificar').addEventListener('click', async () => {
+      const div = document.getElementById('usuariosDB');
+      div.innerHTML = '<p>Carregando...</p>';
+      
+      try {
+        const snapshot = await get(ref(db, 'usuarios'));
+        const usuarios = snapshot.val();
+        
+        if (!usuarios) {
+          div.innerHTML = '<div class="status status-warning">Nenhum usuário encontrado no banco de dados!</div>';
+          return;
+        }
+        
+        let html = '<div class="status status-ok">Usuários encontrados:</div><ul>';
+        for (let uid in usuarios) {
+          const u = usuarios[uid];
+          html += `<li><strong>${u.nome || 'Sem nome'}</strong> - ${u.email} - Área: ${u.area} - Permissão: ${u.permissao}</li>`;
+        }
+        html += '</ul>';
+        div.innerHTML = html;
+      } catch (error) {
+        div.innerHTML = `<div class="status status-error">Erro: ${error.message}</div>`;
+      }
+    });
+
+    // 2. Verificar usuários no Authentication
+    document.getElementById('btnVerificarAuth').addEventListener('click', async () => {
+      const div = document.getElementById('usuariosAuth');
+      div.innerHTML = '<p>Carregando...</p>';
+      
+      try {
+        // O Firebase Auth não tem uma API pública para listar usuários
+        // Então vamos verificar os emails do DB
+        const snapshot = await get(ref(db, 'usuarios'));
+        const usuarios = snapshot.val();
+        
+        if (!usuarios) {
+          div.innerHTML = '<div class="status status-warning">Nenhum usuário no banco de dados para verificar!</div>';
+          return;
+        }
+        
+        div.innerHTML = '<p>Verificando emails no Authentication...</p><ul>';
+        
+        for (let uid in usuarios) {
+          const email = usuarios[uid].email;
+          try {
+            const methods = await fetchSignInMethodsForEmail(auth, email);
+            if (methods.length > 0) {
+              div.innerHTML += `<li style="color: green;">✅ ${email} - Existe no Auth</li>`;
+            } else {
+              div.innerHTML += `<li style="color: red;">❌ ${email} - NÃO existe no Auth</li>`;
+            }
+          } catch (error) {
+            div.innerHTML += `<li style="color: orange;">⚠️ ${email} - Erro ao verificar</li>`;
+          }
+        }
+        div.innerHTML += '</ul>';
+      } catch (error) {
+        div.innerHTML = `<div class="status status-error">Erro: ${error.message}</div>`;
+      }
+    });
+
+    // 3. Criar usuário no Authentication a partir do DB
+    document.getElementById('btnCriarAuth').addEventListener('click', async () => {
+      const email = document.getElementById('emailCorrigir').value.trim();
+      const senha = document.getElementById('novaSenha').value.trim();
+      const resultadoDiv = document.getElementById('usuariosAuth');
+      
+      if (!email || !senha) {
+        alert('Preencha email e senha!');
+        return;
+      }
+      
+      if (senha.length < 6) {
+        alert('A senha deve ter pelo menos 6 caracteres!');
+        return;
+      }
+      
+      resultadoDiv.innerHTML = '<p>Criando usuário...</p>';
+      
+      try {
+        // Buscar os dados do usuário no DB
+        const snapshot = await get(ref(db, 'usuarios'));
+        const usuarios = snapshot.val();
+        
+        let userData = null;
+        let userUid = null;
+        
+        for (let uid in usuarios) {
+          if (usuarios[uid].email === email) {
+            userData = usuarios[uid];
+            userUid = uid;
+            break;
+          }
+        }
+        
+        if (!userData) {
+          resultadoDiv.innerHTML = '<div class="status status-error">Usuário não encontrado no banco de dados!</div>';
+          return;
+        }
+        
+        // Criar no Authentication
+        const userCredential = await createUserWithEmailAndPassword(auth, email, senha);
+        const newUid = userCredential.user.uid;
+        
+        // Se o UID for diferente, atualizar o banco
+        if (newUid !== userUid) {
+          await set(ref(db, `usuarios/${newUid}`), userData);
+          await set(ref(db, `usuarios/${userUid}`), null); // Remove o antigo
+        }
+        
+        resultadoDiv.innerHTML = `<div class="status status-ok">✅ Usuário ${email} criado no Authentication com sucesso!</div>`;
+        
+        // Limpar campos
+        document.getElementById('emailCorrigir').value = '';
+        document.getElementById('novaSenha').value = '';
+        
+      } catch (error) {
+        if (error.code === 'auth/email-already-in-use') {
+          resultadoDiv.innerHTML = '<div class="status status-warning">⚠️ Este email já existe no Authentication!</div>';
+        } else {
+          resultadoDiv.innerHTML = `<div class="status status-error">❌ Erro: ${error.message}</div>`;
+        }
+      }
+    });
+
+    // 4. Registrar novo usuário completo
+    document.getElementById('btnRegistrar').addEventListener('click', async () => {
+      const nome = document.getElementById('novoNome').value.trim();
+      const email = document.getElementById('novoEmail').value.trim();
+      const senha = document.getElementById('novoSenha').value.trim();
+      const area = document.getElementById('novaArea').value;
+      const permissao = area === 'admin' ? 'admin' : 'usuario';
+      const resultadoDiv = document.getElementById('usuariosAuth');
+      
+      if (!nome || !email || !senha) {
+        alert('Preencha todos os campos!');
+        return;
+      }
+      
+      if (senha.length < 6) {
+        alert('A senha deve ter pelo menos 6 caracteres!');
+        return;
+      }
+      
+      resultadoDiv.innerHTML = '<p>Registrando usuário...</p>';
+      
+      try {
+        // Criar no Authentication
+        const userCredential = await createUserWithEmailAndPassword(auth, email, senha);
+        const uid = userCredential.user.uid;
+        
+        // Salvar no Realtime Database
+        await set(ref(db, `usuarios/${uid}`), {
+          nome: nome,
+          email: email,
+          area: area,
+          permissao: permissao
+        });
+        
+        resultadoDiv.innerHTML = `<div class="status status-ok">✅ Usuário ${email} registrado com sucesso!</div>`;
+        
+        // Limpar campos
+        document.getElementById('novoNome').value = '';
+        document.getElementById('novoEmail').value = '';
+        document.getElementById('novoSenha').value = '';
+        
+      } catch (error) {
+        if (error.code === 'auth/email-already-in-use') {
+          resultadoDiv.innerHTML = '<div class="status status-warning">⚠️ Este email já está em uso!</div>';
+        } else {
+          resultadoDiv.innerHTML = `<div class="status status-error">❌ Erro: ${error.message}</div>`;
+        }
+      }
+    });
+
+    // 5. Testar login
+    document.getElementById('btnTestarLogin').addEventListener('click', async () => {
+      const email = document.getElementById('testeEmail').value.trim();
+      const senha = document.getElementById('testeSenha').value.trim();
+      const div = document.getElementById('resultadoLogin');
+      
+      if (!email || !senha) {
+        alert('Preencha email e senha!');
+        return;
+      }
+      
+      div.innerHTML = '<p>Testando login...</p>';
+      
+      try {
+        const userCredential = await signInWithEmailAndPassword(auth, email, senha);
+        div.innerHTML = `<div class="status status-ok">✅ Login bem-sucedido! Usuário: ${userCredential.user.email}</div>`;
+      } catch (error) {
+        div.innerHTML = `<div class="status status-error">❌ Erro: ${error.message}</div>`;
+      }
+    });
+
+    // Voltar
+    document.getElementById('btnVoltar').addEventListener('click', () => {
+      window.location.href = 'index.html';
+    });
+  </script>
+</body>
+</html>

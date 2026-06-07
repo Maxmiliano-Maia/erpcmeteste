@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Estoque - CME</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .container { max-width: 1400px; margin: 20px auto; padding: 0 20px; }
+    .card { background: white; border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .filtros { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 15px; }
+    .filtros .form-group { margin-bottom: 0; flex: 1; min-width: 150px; }
+    .form-group label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 13px; }
+    .form-group input, .form-group select { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 6px; }
+    button { padding: 8px 16px; border-radius: 6px; cursor: pointer; border: none; }
+    .btn-primary { background: #007bff; color: white; }
+    .btn-success { background: #28a745; color: white; }
+    .btn-warning { background: #ffc107; color: #333; }
+    .btn-danger { background: #dc3545; color: white; }
+    .btn-secondary { background: #6c757d; color: white; }
+    
+    /* Cards de materiais individuais (mesmo estilo original) */
+    .estoque-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 20px; margin-top: 15px; }
+    .card-estoque { background: white; border-radius: 12px; padding: 15px; border: 1px solid #e0e0e0; transition: all 0.2s; }
+    .card-estoque:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.1); transform: translateY(-2px); }
+    .estoque-nome { font-weight: bold; font-size: 16px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 5px; }
+    .badge-classificacao { background: #e9ecef; padding: 2px 8px; border-radius: 12px; font-size: 11px; }
+    .estoque-quantidade { font-size: 24px; font-weight: bold; margin: 10px 0; }
+    .localizacoes { font-size: 12px; color: #555; margin: 8px 0; padding: 8px; background: #f8f9fa; border-radius: 6px; }
+    .acoes-estoque { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .acoes-estoque button { flex: 1; font-size: 12px; padding: 6px; }
+    .estoque-vazio { opacity: 0.7; background: #f8f9fa; }
+    .estoque-critico { border-left: 4px solid #dc3545; }
+    .estoque-baixo { border-left: 4px solid #ffc107; }
+
+    /* Cards de kits prontos */
+    .kits-prontos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 15px; margin-top: 15px; }
+    .card-kit-pronto { background: #f0f7ff; border-radius: 10px; padding: 12px; border-left: 4px solid #28a745; }
+    .kit-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 5px; }
+    .kit-nome { font-weight: bold; font-size: 15px; }
+    .kit-local { font-size: 12px; background: #e9ecef; padding: 2px 8px; border-radius: 12px; }
+    .kit-quantidade { font-size: 20px; font-weight: bold; margin: 8px 0; color: #2e7d32; }
+    .acoes-kit { display: flex; gap: 8px; margin-top: 10px; }
+    .acoes-kit button { flex: 1; font-size: 12px; padding: 6px; }
+    .validade-vencido {
+      border-left: 4px solid #dc3545 !important;
+      background-color: #fff5f5 !important;
+    }
+    .validade-proximo {
+      border-left: 4px solid #ffc107 !important;
+      background-color: #fff9e6 !important;
+    }
+  </style>
+</head>
+<body>
+<div class="topbar">
+  <div class="logo">🏗️ Estoque de Materiais</div>
+  <div class="menu">
+    <div class="dropdown-menu"><span>📦 Fluxo</span><div class="dropdown-content"><span onclick="window.location.href='index.html'">📦 Fluxo de Materiais</span><span onclick="window.location.href='materiais_cadastro.html'">📋 Catálogo</span><span onclick="window.location.href='kits_gerenciamento.html'">💼 Kits</span><span onclick="window.location.href='kits_cirurgicos.html'">⚕️ Montagem de Kits</span><span onclick="window.location.href='lotes.html'">🏷️ Gestão de Lotes</span><span onclick="window.location.href='estoque.html'">🏗️ Estoque</span></div></div>
+    <div class="dropdown-menu"><span>⚙️ Processos</span><div class="dropdown-content"><span onclick="window.location.href='esterilizacao.html'">🔬 Esterilização</span><span onclick="window.location.href='equipamentos.html'">🔧 Equipamentos</span></div></div>
+    <div class="dropdown-menu"><span>📋 Qualidade</span><div class="dropdown-content"><span onclick="window.location.href='nao_conformidades.html'">⚠️ Não Conformidades</span><span onclick="window.location.href='pops_checklists.html'">📋 POPs e Checklists</span><span onclick="window.location.href='educacao_permanente.html'">📚 Educação</span></div></div>
+    <div class="dropdown-menu"><span>📊 Monitoramento</span><div class="dropdown-content"><span onclick="window.location.href='dashboard.html'">📊 Painel Gerencial</span><span onclick="window.location.href='relatorios.html'">📈 Relatórios</span><span onclick="window.location.href='logs_auditoria.html'">📜 Auditoria</span><span onclick="window.location.href='rastreamento_paciente.html'">👤 Rastreamento</span></div></div>
+  </div>
+  <div class="usuario" id="usuarioMenu"><span id="nomeUsuario">Usuário</span> ▼<div class="dropdown" id="dropdownMenu"><div id="meuPerfil" onclick="window.location.href='perfil.html'">👤 Meu Perfil</div><div id="btnConfiguracoes" onclick="window.location.href='configuracoes.html'">⚙️ Configurações</div><div id="btnUsuarios" style="display:none;">👥 Gerenciar Funcionários</div><div id="logout">🚪 Sair</div></div></div>
+</div>
+
+<div class="container">
+  <h1>🏗️ Estoque de Materiais</h1>
+
+  <!-- Filtros para materiais individuais -->
+  <div class="card">
+    <div class="filtros">
+      <div class="form-group"><label>🔍 Pesquisar</label><input type="text" id="filtroEstoque" placeholder="Nome do material..."></div>
+      <div class="form-group"><label>📍 Localização</label><select id="filtroLocalizacao"><option value="">Todas</option><option value="almoxarifado">Almoxarifado</option><option value="expurgo">Expurgo</option><option value="preparo">Preparo</option><option value="organizacao">Organização</option><option value="arsenal_nao_critico">Arsenal Não-Crítico</option><option value="arsenal_critico">Arsenal Crítico</option><option value="em_uso">EM USO</option></select></div>
+      <div class="form-group"><label>📊 Status</label><select id="filtroStatusEstoque"><option value="">Todos</option><option value="critico">Crítico (≤ mínimo)</option><option value="baixo">Baixo (≤ ponto pedido)</option><option value="vazio">Vazio</option></select></div>
+      <div class="form-group"><label>🔢 Quantidade</label><select id="filtroQuantidade"><option value="todos">Todos</option><option value="com_estoque">Com estoque</option><option value="sem_estoque">Sem estoque</option><option value="critico">Crítico</option><option value="baixo">Baixo</option></select></div>
+      <div class="form-group"><label>🏥 Setor (EM USO)</label><select id="filtroSetor"><option value="">Todos</option><option value="AC">AC - Alojamento Conjunto</option><option value="CCC">CCC - Clínica Cirúrgica</option><option value="CO">CO - Centro Obstétrico</option><option value="AMB">AMB - Ambulatório</option><option value="BL">BL - Banco de Leite</option><option value="EF">EF - Enfermaria</option><option value="CC">CC - Centro Cirúrgico</option></select></div>
+      <button id="btnLimparFiltrosEstoque" class="btn-secondary">Limpar Filtros</button>
+      <button id="btnRefreshEstoque" class="btn-primary">🔄 Atualizar</button>
+    </div>
+  </div>
+
+  <!-- Lista de materiais individuais -->
+  <div class="card">
+    <h2>📦 Materiais Individuais</h2>
+    <div id="listaEstoque" class="estoque-grid">Carregando...</div>
+  </div>
+
+ <!-- Lista de kits prontos (agregados) -->
+<div class="card">
+  <h2>📦 Kits Prontos (Estoque Agregado)</h2>
+
+  <div class="filtros" style="margin-bottom: 15px;">
+
+    <div class="form-group">
+      <label>🏥 Filtrar por setor:</label>
+      <select id="filtroSetorKit">
+        <option value="">Todos os setores</option>
+        <option value="almoxarifado">Almoxarifado Central</option>
+        <option value="AC">AC - Alojamento Conjunto</option>
+        <option value="CCC">CCC - Clínica Cirúrgica</option>
+        <option value="CO">CO - Centro Obstétrico</option>
+        <option value="AMB">AMB - Ambulatório</option>
+        <option value="BL">BL - Banco de Leite</option>
+        <option value="EF">EF - Enfermaria</option>
+        <option value="CC">CC - Centro Cirúrgico</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>📅 Filtrar por validade:</label>
+      <select id="filtroValidadeKit">
+        <option value="todos">Todos</option>
+        <option value="vencidos">Vencidos</option>
+        <option value="proximos">Próximos 7 dias</option>
+        <option value="ok">Válidos</option>
+      </select>
+    </div>
+
+    <button id="btnRefreshKitsProntos" class="btn-secondary">
+      🔄 Atualizar
+    </button>
+
+  </div>
+
+  <div id="listaKitsProntos" class="kits-prontos-grid">
+    Carregando...
+  </div>
+</div>
+
+<!-- Modal de histórico (já existente) -->
+<div id="modalHistoricoEstoque" style="display:none; position: fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:10000; align-items:center; justify-content:center;">
+  <div style="background:white; border-radius:12px; max-width:600px; width:90%; max-height:80%; overflow:auto;">
+    <div style="padding:20px;"><h3 id="modalHistoricoEstoqueTitulo">Histórico</h3><div id="modalHistoricoEstoqueConteudo"></div><div style="text-align:right; margin-top:15px;"><button onclick="fecharModalHistoricoEstoque()">Fechar</button></div></div>
+  </div>
+</div>
+
+<script type="module" src="estoque.js"></script>
+</body>
+</html>

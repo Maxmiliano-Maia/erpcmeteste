@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Gestão de Equipamentos - CME</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .equipamentos-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    
+    .header-equipamentos {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+    
+    .btn-novo-equipamento {
+      background: #28a745;
+      padding: 10px 20px;
+      border-radius: 6px;
+      border: none;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    
+    .filtros-equipamentos {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    
+    .filtros-equipamentos select, .filtros-equipamentos input {
+      padding: 8px 12px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+    }
+    
+    .equipamentos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+      gap: 20px;
+    }
+    
+    .card-equipamento {
+      background: white;
+      border-radius: 12px;
+      padding: 0;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      transition: all 0.2s;
+      overflow: hidden;
+      border: 1px solid #e0e0e0;
+    }
+    
+    .card-equipamento:hover {
+      box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+      transform: translateY(-2px);
+    }
+    
+    .equipamento-header {
+      padding: 15px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+    
+    .equipamento-nome {
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+    
+    .equipamento-status {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: bold;
+      margin-top: 5px;
+    }
+    
+    .status-disponivel { background: #28a745; }
+    .status-em_uso { background: #ffc107; color: #333; }
+    .status-manutencao { background: #dc3545; }
+    .status-falha { background: #fd7e14; }
+    .status-inativo { background: #6c757d; }
+    
+    .equipamento-body {
+      padding: 15px;
+    }
+    
+    .equipamento-info {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 15px;
+      font-size: 13px;
+    }
+    
+    .equipamento-info-item {
+      background: #f8f9fa;
+      padding: 5px 10px;
+      border-radius: 6px;
+    }
+    
+    .alertas-manutencao {
+      background: #fff3cd;
+      border-left: 3px solid #ffc107;
+      padding: 10px;
+      margin-bottom: 15px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    
+    .alertas-falha {
+      background: #f8d7da;
+      border-left: 3px solid #dc3545;
+      padding: 10px;
+      margin-bottom: 15px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    
+    .equipamento-acoes {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    
+    .equipamento-acoes button {
+      padding: 6px 12px;
+      font-size: 12px;
+      border-radius: 4px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .btn-manutencao { background: #17a2b8; color: white; }
+    .btn-falha { background: #fd7e14; color: white; }
+    .btn-historico { background: #6c757d; color: white; }
+    .btn-editar { background: #007bff; color: white; }
+    .btn-excluir { background: #dc3545; color: white; }
+    
+    /* Modal */
+    .modal-equipamento {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+    }
+    
+    .modal-equipamento-content {
+      background: white;
+      border-radius: 12px;
+      width: 90%;
+      max-width: 500px;
+      max-height: 80vh;
+      overflow: auto;
+    }
+    
+    .modal-header {
+      padding: 16px;
+      background: #007bff;
+      color: white;
+      border-radius: 12px 12px 0 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .modal-body {
+      padding: 20px;
+    }
+    
+    .form-group {
+      margin-bottom: 15px;
+    }
+    
+    .form-group label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 5px;
+      font-size: 13px;
+    }
+    
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+    }
+    
+    .modal-footer {
+      padding: 16px;
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      border-top: 1px solid #eee;
+    }
+    
+    .btn-salvar { background: #28a745; color: white; padding: 8px 20px; border: none; border-radius: 6px; cursor: pointer; }
+    .btn-cancelar { background: #6c757d; color: white; padding: 8px 20px; border: none; border-radius: 6px; cursor: pointer; }
+    
+    .historico-timeline {
+      max-height: 400px;
+      overflow-y: auto;
+    }
+    
+    .historico-item {
+      padding: 10px;
+      border-left: 3px solid #17a2b8;
+      margin-bottom: 10px;
+      background: #f8f9fa;
+      border-radius: 6px;
+    }
+    
+    .historico-data { font-size: 11px; color: #666; }
+    .historico-tipo { font-weight: bold; }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">
+    🔧 Gestão de Equipamentos
+  </div>
+  <div class="menu">
+  <!-- Dropdown Fluxo -->
+  <div class="dropdown-menu">
+    <span>📦 Fluxo</span>
+    <div class="dropdown-content">
+      <span onclick="window.location.href='index.html'">📦 Fluxo de Materiais</span>
+      <span onclick="window.location.href='materiais_cadastro.html'">📋 Catálogo</span>
+      <span onclick="window.location.href='kits_gerenciamento.html'">💼 Kits</span>
+      <span onclick="window.location.href='kits_cirurgicos.html'">⚕️ Montagem de Kits</span>
+      <span onclick="window.location.href='lotes.html'">🏷️ Gestão de Lotes</span>
+      <span onclick="window.location.href='estoque.html'">🏗️ Estoque</span>
+    </div>
+  </div>
+
+  <!-- Dropdown Processos -->
+  <div class="dropdown-menu">
+    <span>⚙️ Processos</span>
+    <div class="dropdown-content">
+      <span onclick="window.location.href='esterilizacao.html'">🔬 Esterilização</span>
+      <span onclick="window.location.href='equipamentos.html'">🔧 Equipamentos</span>
+    </div>
+  </div>
+
+  <!-- Dropdown Qualidade -->
+  <div class="dropdown-menu">
+    <span>📋 Qualidade</span>
+    <div class="dropdown-content">
+      <span onclick="window.location.href='nao_conformidades.html'">⚠️ Não Conformidades</span>
+      <span onclick="window.location.href='pops_checklists.html'">📋 POPs e Checklists</span>
+      <span onclick="window.location.href='educacao_permanente.html'">📚 Educação</span>
+    </div>
+  </div>
+
+  <!-- Dropdown Monitoramento -->
+  <div class="dropdown-menu">
+    <span>📊 Monitoramento</span>
+    <div class="dropdown-content">
+      <span onclick="window.location.href='dashboard.html'">📊 Painel Gerencial</span>
+      <span onclick="window.location.href='relatorios.html'">📈 Relatórios</span>
+      <span onclick="window.location.href='logs_auditoria.html'">📜 Auditoria</span>
+      <span onclick="window.location.href='rastreamento_paciente.html'">👤 Rastreamento</span>
+    </div>
+  </div>
+
+  <!-- Dropdown Admin (aparece apenas se isAdmin) -->
+  <div class="dropdown-menu" id="adminMenu" style="display:none;">
+    <span>⚙️ Admin</span>
+    <div class="dropdown-content">
+      <span onclick="window.location.href='configuracoes.html'">⚙️ Configurações</span>
+      <span onclick="window.location.href='usuarios.html'">👥 Funcionários</span>
+    </div>
+  </div>
+</div>
+  <div class="usuario" id="usuarioMenu">
+    <span id="nomeUsuario">Usuário</span> ▼
+    <div class="dropdown" id="dropdownMenu">
+      <div id="meuPerfil" onclick="window.location.href='perfil.html'">👤 Meu Perfil</div>
+      <div id="btnConfiguracoes" onclick="window.location.href='configuracoes.html'">⚙️ Configurações</div>
+      <div id="btnUsuarios" style="display:none;">👥 Gerenciar Funcionários</div>
+      <div id="logout">🚪 Sair</div>
+    </div>
+  </div>
+</div>
+
+<div class="equipamentos-container">
+  <div class="header-equipamentos">
+    <h1>🔧 Gestão de Equipamentos</h1>
+    <button id="btnNovoEquipamento" class="btn-novo-equipamento">➕ Novo Equipamento</button>
+  </div>
+
+  <div class="filtros-equipamentos">
+    <input type="text" id="filtroNome" placeholder="🔍 Buscar equipamento...">
+    <select id="filtroStatus">
+      <option value="">Todos os status</option>
+      <option value="disponivel">✅ Disponível</option>
+      <option value="em_uso">🔄 Em Uso</option>
+      <option value="manutencao">🔧 Manutenção</option>
+      <option value="falha">⚠️ Com Falha</option>
+      <option value="inativo">❌ Inativo</option>
+    </select>
+    <select id="filtroTipo">
+      <option value="">Todos os tipos</option>
+      <option value="vapor">💨 Vapor</option>
+      <option value="calor_seco">🔥 Calor Seco</option>
+      <option value="plasma">⚡ Plasma</option>
+      <option value="outro">📦 Outro</option>
+    </select>
+    <button id="btnAplicarFiltros" class="btn-filter">🔍 Aplicar</button>
+    <button id="btnLimparFiltros" class="btn-clear">🧹 Limpar</button>
+  </div>
+
+  <div id="listaEquipamentos" class="equipamentos-grid">
+    <div style="text-align: center; padding: 40px;">🔄 Carregando equipamentos...</div>
+  </div>
+</div>
+
+<script type="module" src="equipamentos.js"></script>
+</body>
+</html>

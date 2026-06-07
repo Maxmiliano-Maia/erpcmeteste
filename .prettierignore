@@ -1,0 +1,9 @@
+node_modules/
+dist/
+build/
+coverage/
+.git/
+.firebaserc
+firebase.json
+*.html
+sisgestcme/favicon.ico

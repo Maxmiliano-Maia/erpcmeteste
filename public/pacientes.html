@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Cadastro de Pacientes - CME</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .pacientes-container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+    .form-paciente { background: #f8f9fa; padding: 20px; border-radius: 12px; margin-bottom: 30px; }
+    .form-paciente input, .form-paciente select { padding: 8px; margin: 5px; border-radius: 6px; border: 1px solid #ccc; }
+    .form-paciente button { background: #28a745; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; }
+    .tabela-pacientes { width: 100%; border-collapse: collapse; background: white; }
+    .tabela-pacientes th, .tabela-pacientes td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+    .tabela-pacientes th { background: #343a40; color: white; }
+    .btn-editar { background: #ffc107; color: #333; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; }
+    .btn-excluir { background: #dc3545; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; }
+    .btn-ver-materiais { background: #17a2b8; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">🏥 Cadastro de Pacientes</div>
+  <div class="menu">
+    <!-- Dropdown Fluxo -->
+    <div class="dropdown-menu">
+      <span>📦 Fluxo</span>
+      <div class="dropdown-content">
+        <span onclick="window.location.href='index.html'">📦 Fluxo de Materiais</span>
+        <span onclick="window.location.href='materiais_cadastro.html'">📋 Catálogo</span>
+        <span onclick="window.location.href='kits_gerenciamento.html'">💼 Kits</span>
+        <span onclick="window.location.href='kits_cirurgicos.html'">⚕️ Montagem de Kits</span>
+        <span onclick="window.location.href='lotes.html'">🏷️ Gestão de Lotes</span>
+        <span onclick="window.location.href='estoque.html'">🏗️ Estoque</span>
+      </div>
+    </div>
+
+    <!-- Dropdown Processos -->
+    <div class="dropdown-menu">
+      <span>⚙️ Processos</span>
+      <div class="dropdown-content">
+        <span onclick="window.location.href='esterilizacao.html'">🔬 Esterilização</span>
+        <span onclick="window.location.href='equipamentos.html'">🔧 Equipamentos</span>
+      </div>
+    </div>
+
+    <!-- Dropdown Qualidade -->
+    <div class="dropdown-menu">
+      <span>📋 Qualidade</span>
+      <div class="dropdown-content">
+        <span onclick="window.location.href='nao_conformidades.html'">⚠️ Não Conformidades</span>
+        <span onclick="window.location.href='pops_checklists.html'">📋 POPs e Checklists</span>
+        <span onclick="window.location.href='educacao_permanente.html'">📚 Educação</span>
+      </div>
+    </div>
+
+    <!-- Dropdown Monitoramento -->
+    <div class="dropdown-menu">
+      <span>📊 Monitoramento</span>
+      <div class="dropdown-content">
+        <span onclick="window.location.href='dashboard.html'">📊 Painel Gerencial</span>
+        <span onclick="window.location.href='relatorios.html'">📈 Relatórios</span>
+        <span onclick="window.location.href='logs_auditoria.html'">📜 Auditoria</span>
+        <span onclick="window.location.href='rastreamento_paciente.html'">👤 Rastreamento</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="usuario" id="usuarioMenu">
+    <span id="nomeUsuario">Usuário</span> ▼
+    <div class="dropdown" id="dropdownMenu">
+      <div id="meuPerfil" onclick="window.location.href='perfil.html'">👤 Meu Perfil</div>
+      <div id="btnConfiguracoes" onclick="window.location.href='configuracoes.html'">⚙️ Configurações</div>
+      <div id="btnUsuarios" style="display:none;" onclick="window.location.href='usuarios.html'">👥 Gerenciar Funcionários</div>
+      <div id="logout">🚪 Sair</div>
+    </div>
+  </div>
+</div>
+
+<div class="pacientes-container">
+  <h1>👤 Cadastro de Pacientes</h1>
+  <div class="form-paciente">
+    <input type="hidden" id="pacienteIdEdit">
+    <input type="text" id="pacienteNome" placeholder="Nome completo" required>
+    <input type="text" id="pacienteProntuario" placeholder="Prontuário / ID">
+    <input type="date" id="pacienteNascimento">
+    <select id="pacienteSetor">
+      <option value="">Setor de internação</option>
+      <option value="AC">Alojamento Conjunto</option>
+      <option value="CCC">Clínica Cirúrgica</option>
+      <option value="CO">Centro Obstétrico</option>
+      <option value="AMB">Ambulatório</option>
+      <option value="BL">Banco de Leite</option>
+      <option value="EF">Enfermaria</option>
+      <option value="CC">Centro Cirúrgico</option>
+    </select>
+    <button id="btnSalvarPaciente">💾 Salvar Paciente</button>
+  </div>
+
+  <div id="listaPacientes">
+    <!-- tabela será preenchida via JS -->
+  </div>
+</div>
+
+<script type="module" src="pacientes.js"></script>
+</body>
+</html>

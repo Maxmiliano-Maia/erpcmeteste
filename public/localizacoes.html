@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Gerenciar Localizações - CME</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Estilos específicos para a página de localizações */
+    .cards-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 15px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      transition: all 0.2s;
+    }
+    .card:hover {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .btn-primary {
+      background: #28a745;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .btn-primary:hover {
+      background: #218838;
+    }
+    input {
+      padding: 8px 12px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      width: 250px;
+      margin-right: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">📍 Gerenciar Localizações</div>
+  <div class="menu">
+    <!-- Dropdown Fluxo -->
+    <div class="dropdown-menu">
+      <span>📦 Fluxo</span>
+      <div class="dropdown-content">
+        <span onclick="window.location.href='index.html'">📦 Fluxo de Materiais</span>
+        <span onclick="window.location.href='materiais_cadastro.html'">📋 Catálogo</span>
+        <span onclick="window.location.href='kits_gerenciamento.html'">💼 Kits</span>
+        <span onclick="window.location.href='kits_cirurgicos.html'">⚕️ Montagem de Kits</span>
+        <span onclick="window.location.href='lotes.html'">🏷️ Gestão de Lotes</span>
+        <span onclick="window.location.href='estoque.html'">🏗️ Estoque</span>
+      </div>
+    </div>
+
+    <!-- Dropdown Processos -->
+    <div class="dropdown-menu">
+      <span>⚙️ Processos</span>
+      <div class="dropdown-content">
+        <span onclick="window.location.href='esterilizacao.html'">🔬 Esterilização</span>
+        <span onclick="window.location.href='equipamentos.html'">🔧 Equipamentos</span>
+      </div>
+    </div>
+
+    <!-- Dropdown Qualidade -->
+    <div class="dropdown-menu">
+      <span>📋 Qualidade</span>
+      <div class="dropdown-content">
+        <span onclick="window.location.href='nao_conformidades.html'">⚠️ Não Conformidades</span>
+        <span onclick="window.location.href='pops_checklists.html'">📋 POPs e Checklists</span>
+        <span onclick="window.location.href='educacao_permanente.html'">📚 Educação</span>
+      </div>
+    </div>
+
+    <!-- Dropdown Monitoramento -->
+    <div class="dropdown-menu">
+      <span>📊 Monitoramento</span>
+      <div class="dropdown-content">
+        <span onclick="window.location.href='dashboard.html'">📊 Painel Gerencial</span>
+        <span onclick="window.location.href='relatorios.html'">📈 Relatórios</span>
+        <span onclick="window.location.href='logs_auditoria.html'">📜 Auditoria</span>
+        <span onclick="window.location.href='rastreamento_paciente.html'">👤 Rastreamento</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="usuario" id="usuarioMenu">
+    <span id="nomeUsuario">Usuário</span> ▼
+    <div class="dropdown" id="dropdownMenu">
+      <div id="meuPerfil" onclick="window.location.href='perfil.html'">👤 Meu Perfil</div>
+      <div id="btnConfiguracoes" onclick="window.location.href='configuracoes.html'">⚙️ Configurações</div>
+      <div id="btnUsuarios" style="display:none;" onclick="window.location.href='usuarios.html'">👥 Gerenciar Funcionários</div>
+      <div id="logout">🚪 Sair</div>
+    </div>
+  </div>
+</div>
+
+<div class="dashboard-container">
+  <h1>📍 Gerenciar Localizações</h1>
+  <div style="margin-bottom: 20px;">
+    <input type="text" id="novaLocalizacao" placeholder="Nome da localização (ex: Sala de Emergência)">
+    <button id="btnAdicionarLocalizacao" class="btn-primary">➕ Adicionar</button>
+  </div>
+  <div id="listaLocalizacoes" class="cards-grid">
+    <div style="text-align: center; padding: 40px; color: #999;">Carregando localizações...</div>
+  </div>
+</div>
+
+<script type="module" src="localizacoes.js"></script>
+</body>
+</html>

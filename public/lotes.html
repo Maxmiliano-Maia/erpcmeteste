@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Gestão de Lotes - Rastreabilidade CME</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Estilos específicos do módulo de lotes */
+    .lotes-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .lotes-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .filtros-lotes {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      align-items: flex-end;
+    }
+
+    .filtros-lotes .campo-filtro {
+      flex: 1;
+      min-width: 150px;
+    }
+
+    .filtros-lotes label {
+      display: block;
+      font-size: 12px;
+      font-weight: bold;
+      margin-bottom: 5px;
+      color: #495057;
+    }
+
+    .filtros-lotes input, .filtros-lotes select {
+      width: 100%;
+      padding: 8px 12px;
+      border: 2px solid #e0e0e0;
+      border-radius: 6px;
+    }
+
+    .btn-filtrar {
+      background: #1976d2;
+      padding: 8px 20px;
+      height: 38px;
+    }
+
+    .btn-limpar {
+      background: #6c757d;
+      padding: 8px 20px;
+      height: 38px;
+    }
+
+    /* Lista de lotes */
+    .lotes-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .card-lote {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      border-left: 5px solid #28a745;
+      transition: all 0.2s;
+    }
+
+    .card-lote.bloqueado {
+      border-left-color: #dc3545;
+      background: #fff5f5;
+      opacity: 0.85;
+    }
+
+    .card-lote:hover {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .lote-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      margin-bottom: 15px;
+    }
+
+    .lote-numero {
+      font-size: 20px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .lote-numero code {
+      background: #f0f0f0;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 16px;
+    }
+
+    .badge-status {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .badge-ativo {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .badge-bloqueado {
+      background: #f8d7da;
+      color: #721c24;
+    }
+
+    .badge-vencido {
+      background: #dc3545;
+      color: white;
+    }
+
+    .badge-proximo {
+      background: #ffc107;
+      color: #333;
+    }
+
+    .lote-info {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 15px;
+      padding: 12px;
+      background: #f8f9fa;
+      border-radius: 8px;
+    }
+
+    .info-item {
+      font-size: 13px;
+    }
+
+    .info-item strong {
+      color: #495057;
+    }
+
+    .materiais-lote {
+      margin: 15px 0;
+      padding: 12px;
+      background: #e9ecef;
+      border-radius: 8px;
+    }
+
+    .materiais-lote h4 {
+      margin: 0 0 10px 0;
+      font-size: 14px;
+    }
+
+    .lista-materiais-lote {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag-material {
+      background: white;
+      padding: 4px 10px;
+      border-radius: 15px;
+      font-size: 12px;
+      border: 1px solid #ddd;
+    }
+
+    .lote-acoes {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+      flex-wrap: wrap;
+    }
+
+    .btn-detalhes { background: #17a2b8; }
+    .btn-historico-lote { background: #6c757d; }
+    .btn-bloquear { background: #dc3545; }
+    .btn-desbloquear { background: #28a745; }
+    .btn-rastreio { background: #6610f2; }
+
+    /* Modal de detalhes do lote */
+    .modal-lote {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.5);
+      align-items: center;
+      justify-content: center;
+      z-index: 3000;
+    }
+
+    .modal-lote-content {
+      background: white;
+      border-radius: 12px;
+      width: 90%;
+      max-width: 800px;
+      max-height: 85vh;
+      overflow: auto;
+      padding: 25px;
+    }
+
+    .timeline-lote {
+      position: relative;
+      padding-left: 30px;
+    }
+
+    .timeline-lote::before {
+      content: '';
+      position: absolute;
+      left: 10px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: #dee2e6;
+    }
+
+    .timeline-event {
+      position: relative;
+      padding: 12px;
+      margin-bottom: 15px;
+      background: #f8f9fa;
+      border-radius: 8px;
+    }
+
+    .timeline-event::before {
+      content: '●';
+      position: absolute;
+      left: -24px;
+      top: 12px;
+      color: #1976d2;
+      font-size: 14px;
+    }
+
+    .timeline-event.retrabalho {
+      background: #fff3cd;
+      border-left: 3px solid #ffc107;
+    }
+
+    .timeline-event.retrabalho::before {
+      color: #ffc107;
+    }
+
+    .rastreio-tree {
+      font-family: monospace;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .rastreio-item {
+      padding: 8px;
+      margin: 5px 0;
+      border-left: 3px solid #28a745;
+      background: #f8f9fa;
+    }
+
+    .rastreio-reverso {
+      border-left-color: #dc3545;
+      background: #fff5f5;
+    }
+
+    .btn-fechar-modal {
+      width: 100%;
+      margin-top: 20px;
+      background: #6c757d;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="logo">
+      🏷️ Gestão de Lotes
+    </div>
+      <div class="menu">
+  <!-- Dropdown Fluxo -->
+  <div class="dropdown-menu">
+    <span>📦 Fluxo</span>
+    <div class="dropdown-content">
+      <span onclick="window.location.href='index.html'">📦 Fluxo de Materiais</span>
+      <span onclick="window.location.href='materiais_cadastro.html'">📋 Catálogo</span>
+      <span onclick="window.location.href='kits_gerenciamento.html'">💼 Kits</span>
+      <span onclick="window.location.href='kits_cirurgicos.html'">⚕️ Montagem de Kits</span>
+      <span onclick="window.location.href='lotes.html'">🏷️ Gestão de Lotes</span>
+      <span onclick="window.location.href='estoque.html'">🏗️ Estoque</span>
+    </div>
+  </div>
+
+  <!-- Dropdown Processos -->
+  <div class="dropdown-menu">
+    <span>⚙️ Processos</span>
+    <div class="dropdown-content">
+      <span onclick="window.location.href='esterilizacao.html'">🔬 Esterilização</span>
+      <span onclick="window.location.href='equipamentos.html'">🔧 Equipamentos</span>
+    </div>
+  </div>
+
+  <!-- Dropdown Qualidade -->
+  <div class="dropdown-menu">
+    <span>📋 Qualidade</span>
+    <div class="dropdown-content">
+      <span onclick="window.location.href='nao_conformidades.html'">⚠️ Não Conformidades</span>
+      <span onclick="window.location.href='pops_checklists.html'">📋 POPs e Checklists</span>
+      <span onclick="window.location.href='educacao_permanente.html'">📚 Educação</span>
+    </div>
+  </div>
+
+  <!-- Dropdown Monitoramento -->
+  <div class="dropdown-menu">
+    <span>📊 Monitoramento</span>
+    <div class="dropdown-content">
+      <span onclick="window.location.href='dashboard.html'">📊 Painel Gerencial</span>
+      <span onclick="window.location.href='relatorios.html'">📈 Relatórios</span>
+      <span onclick="window.location.href='logs_auditoria.html'">📜 Auditoria</span>
+      <span onclick="window.location.href='rastreamento_paciente.html'">👤 Rastreamento</span>
+    </div>
+  </div>
+
+  <!-- Dropdown Admin (aparece apenas se isAdmin) -->
+  <div class="dropdown-menu" id="adminMenu" style="display:none;">
+    <span>⚙️ Admin</span>
+    <div class="dropdown-content">
+      <span onclick="window.location.href='configuracoes.html'">⚙️ Configurações</span>
+      <span onclick="window.location.href='usuarios.html'">👥 Funcionários</span>
+    </div>
+  </div>
+</div>
+    <div class="usuario" id="usuarioMenu">
+      <span id="nomeUsuario">Usuário</span> ▼
+      <div class="dropdown" id="dropdownMenu">
+        <div id="meuPerfil" onclick="window.location.href='perfil.html'">👤 Meu Perfil</div>
+        <div id="btnConfiguracoes" onclick="window.location.href='configuracoes.html'">⚙️ Configurações</div>
+        <div id="btnUsuarios" style="display:none;" onclick="window.location.href='usuarios.html'">👥 Gerenciar Funcionários</div>
+        <div id="logout" onclick="window.location.href='logout.html'">🚪 Sair</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lotes-container">
+    <div class="lotes-header">
+      <h1>🏷️ Gestão de Lotes e Rastreabilidade</h1>
+      <button id="btnRefreshLotes" class="refresh-btn">🔄 Atualizar</button>
+    </div>
+
+    <!-- Filtros -->
+    <div class="filtros-lotes">
+      <div class="campo-filtro">
+        <label>🔢 Número do Lote</label>
+        <input type="text" id="filtroLote" placeholder="Ex: LOT12345">
+      </div>
+      <div class="campo-filtro">
+        <label>📦 Material</label>
+        <input type="text" id="filtroMaterial" placeholder="Nome do material">
+      </div>
+      <div class="campo-filtro">
+        <label>📅 Validade</label>
+        <select id="filtroValidade">
+          <option value="">Todos</option>
+          <option value="vencido">Vencidos</option>
+          <option value="faltam_30_dias">Faltam 30 dias</option>
+          <option value="faltam_60_dias">Faltam 60 dias</option>
+          <option value="faltam_90_dias">Faltam 90 dias</option>>
+          <option value="faltam_120_dias">Faltam 120 dias</option>
+          <option value="proximo">Próximos (≤ 7 dias)</option>
+          <option value="valido">Válidos</option>
+        </select>
+      </div>
+      <div class="campo-filtro">
+        <label>🔒 Status</label>
+        <select id="filtroStatus">
+          <option value="">Todos</option>
+          <option value="ativo">Ativos</option>
+          <option value="bloqueado">Bloqueados</option>
+        </select>
+      </div>
+
+          <select id="filtroArsenal">
+  <option value="">Todos os arsenais</option>
+  <option value="nao_critico">📦 Arsenal (Semi e Não-Crítico)</option>
+  <option value="critico">🔴 Arsenal (Crítico)</option>
+</select>
+      <button id="btnAplicarFiltros" class="btn-filtrar">🔍 Filtrar</button>
+      <button id="btnLimparFiltrosLotes" class="btn-limpar">🧹 Limpar</button>
+    </div>
+
+    <!-- Lista de Lotes -->
+    <div id="listaLotes" class="lotes-grid">
+      <div style="text-align: center; padding: 40px; color: #999;">Carregando lotes...</div>
+    </div>
+  </div>
+
+  <!-- Modal de Detalhes do Lote -->
+  <div id="modalDetalhesLote" class="modal-lote">
+    <div class="modal-lote-content">
+      <h2 id="modalLoteTitulo">📦 Detalhes do Lote</h2>
+      <div id="modalLoteConteudo"></div>
+      <button class="btn-fechar-modal" onclick="fecharModalDetalhes()">Fechar</button>
+    </div>
+  </div>
+
+  <!-- Modal de Rastreabilidade -->
+  <div id="modalRastreabilidade" class="modal-lote">
+    <div class="modal-lote-content">
+      <h2 id="modalRastreioTitulo">🔍 Rastreabilidade</h2>
+      <div id="modalRastreioConteudo"></div>
+      <div style="margin-top: 20px; display: flex; gap: 10px;">
+        <button id="btnAlternarRastreio" style="flex: 1;">🔄 Alternar para Rastreio Reverso</button>
+        <button class="btn-fechar-modal" onclick="fecharModalRastreabilidade()" style="margin-top: 0;">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Histórico do Estoque -->
+<div id="modalHistoricoEstoque" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2000; justify-content: center; align-items: center;">
+  <div style="background: white; border-radius: 12px; width: 90%; max-width: 700px; max-height: 80vh; overflow: hidden; display: flex; flex-direction: column;">
+    <div style="padding: 16px; background: #343a40; color: white; border-radius: 12px 12px 0 0; display: flex; justify-content: space-between; align-items: center;">
+      <h3 id="modalHistoricoEstoqueTitulo" style="margin: 0;">📜 Histórico de Movimentações</h3>
+      <button id="btnFecharHistoricoEstoque" style="background: none; border: none; color: white; font-size: 24px; cursor: pointer;">&times;</button>
+    </div>
+    <div id="modalHistoricoEstoqueConteudo" style="padding: 20px; overflow-y: auto; flex: 1;">
+      Carregando...
+    </div>
+  </div>
+</div>
+
+  <script type="module" src="lotes.js"></script>
+</body>
+</html>

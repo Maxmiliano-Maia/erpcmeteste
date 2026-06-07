@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Configurações do Sistema - CME</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .config-container { max-width: 1000px; margin: 20px auto; padding: 0 20px; }
+    .tabs { display: flex; gap: 5px; border-bottom: 2px solid #ddd; margin-bottom: 20px; flex-wrap: wrap; }
+    .tab-btn { background: #2ca8a2; border: none; padding: 10px 20px; cursor: pointer; transition: 0.3s; }
+    .tab-btn.active { background: #007bff; color: white; border-radius: 5px 5px 0 0; }
+    .tab-pane { display: none; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .tab-pane.active { display: block; }
+    .form-group { margin-bottom: 15px; }
+    .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+    .btn-salvar { background: #28a745; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 16px; }
+    .btn-salvar:hover { background: #218838; }
+    hr { margin: 20px 0; }
+    .status-msg { margin-top: 15px; padding: 10px; border-radius: 6px; display: none; }
+    .status-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    .status-error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">⚙️ Configurações do Sistema</div>
+  <div class="menu">
+    <!-- Dropdown Fluxo -->
+    <div class="dropdown-menu">
+      <span>📦 Fluxo</span>
+      <div class="dropdown-content">
+        <span onclick="window.location.href='index.html'">📦 Fluxo de Materiais</span>
+        <span onclick="window.location.href='materiais_cadastro.html'">📋 Catálogo</span>
+        <span onclick="window.location.href='kits_gerenciamento.html'">💼 Kits</span>
+        <span onclick="window.location.href='kits_cirurgicos.html'">⚕️ Montagem de Kits</span>
+        <span onclick="window.location.href='lotes.html'">🏷️ Gestão de Lotes</span>
+        <span onclick="window.location.href='estoque.html'">🏗️ Estoque</span>
+      </div>
+    </div>
+
+    <!-- Dropdown Processos -->
+    <div class="dropdown-menu">
+      <span>⚙️ Processos</span>
+      <div class="dropdown-content">
+        <span onclick="window.location.href='esterilizacao.html'">🔬 Esterilização</span>
+        <span onclick="window.location.href='equipamentos.html'">🔧 Equipamentos</span>
+      </div>
+    </div>
+
+    <!-- Dropdown Qualidade -->
+    <div class="dropdown-menu">
+      <span>📋 Qualidade</span>
+      <div class="dropdown-content">
+        <span onclick="window.location.href='nao_conformidades.html'">⚠️ Não Conformidades</span>
+        <span onclick="window.location.href='pops_checklists.html'">📋 POPs e Checklists</span>
+        <span onclick="window.location.href='educacao_permanente.html'">📚 Educação</span>
+      </div>
+    </div>
+
+    <!-- Dropdown Monitoramento -->
+    <div class="dropdown-menu">
+      <span>📊 Monitoramento</span>
+      <div class="dropdown-content">
+        <span onclick="window.location.href='dashboard.html'">📊 Painel Gerencial</span>
+        <span onclick="window.location.href='relatorios.html'">📈 Relatórios</span>
+        <span onclick="window.location.href='logs_auditoria.html'">📜 Auditoria</span>
+        <span onclick="window.location.href='rastreamento_paciente.html'">👤 Rastreamento</span>
+      </div>
+    </div>
+
+  </div>
+  <div class="usuario" id="usuarioMenu">
+    <span id="nomeUsuario">Usuário</span> ▼
+    <div class="dropdown" id="dropdownMenu">
+     <div id="meuPerfil" onclick="window.location.href='perfil.html'">👤 Meu Perfil</div>
+      <div id="btnConfiguracoes">⚙️ Configurações</div>
+      <div id="btnUsuarios" style="display:none;">👥 Gerenciar Funcionários</div>
+      <div id="logout">🚪 Sair</div>
+    </div>
+  </div>
+</div>
+
+<div class="config-container">
+  <h1>⚙️ Configurações do Sistema</h1>
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="geral">📌 Parâmetros Gerais</button>
+    <button class="tab-btn" data-tab="validade">📅 Regras de Validade</button>
+    <button class="tab-btn" data-tab="alertas">⚠️ Alertas</button>
+    <button class="tab-btn" data-tab="seguranca">🔒 Segurança</button>
+    <button class="tab-btn" data-tab="integracoes">🔌 Integrações</button>
+  </div>
+
+  <!-- Aba Parâmetros Gerais -->
+  <div id="tab-geral" class="tab-pane active">
+    <h3>Parâmetros Operacionais</h3>
+    <div class="form-group"><label>Nome do Hospital/Unidade</label><input type="text" id="nomeHospital"></div>
+    <div class="form-group"><label>Horário de Expediente (início)</label><input type="time" id="expedienteInicio"></div>
+    <div class="form-group"><label>Horário de Expediente (fim)</label><input type="time" id="expedienteFim"></div>
+    <div class="form-group"><label>Nível de Estoque Mínimo Global (unidades)</label><input type="number" id="estoqueMinimoGlobal"></div>
+    <div class="form-group"><label>Ponto de Pedido Global (unidades)</label><input type="number" id="pontoPedidoGlobal"></div>
+  </div>
+
+  <!-- Aba Regras de Validade -->
+  <div id="tab-validade" class="tab-pane">
+    <h3>Prazos de Validade por Classificação (dias)</h3>
+    <div class="form-group"><label>Material Crítico</label><input type="number" id="validadeCritico"></div>
+    <div class="form-group"><label>Material Semi-crítico</label><input type="number" id="validadeSemiCritico"></div>
+    <div class="form-group"><label>Material Não-crítico</label><input type="number" id="validadeNaoCritico"></div>
+    <div class="form-group"><label>Kits (dias padrão)</label><input type="number" id="validadeKit"></div>
+    <h3>Alertas de Vencimento</h3>
+    <div class="form-group"><label>Dias para alerta amarelo (próximo ao vencimento)</label><input type="number" id="alertaVencimentoAmarelo"></div>
+    <div class="form-group"><label>Dias para alerta vermelho (crítico)</label><input type="number" id="alertaVencimentoVermelho"></div>
+  </div>
+
+  <!-- Aba Alertas -->
+  <div id="tab-alertas" class="tab-pane">
+    <h3>Limites de Alerta</h3>
+    <div class="form-group"><label>Tempo máximo em cada etapa (horas) – Expurgo</label><input type="number" id="tempoMaxExpurgo"></div>
+    <div class="form-group"><label>Tempo máximo em cada etapa (horas) – Preparo</label><input type="number" id="tempoMaxPreparo"></div>
+    <div class="form-group"><label>Tempo máximo em cada etapa (horas) – Esterilização</label><input type="number" id="tempoMaxEsterilizacao"></div>
+    <div class="form-group"><label>Quantidade mínima para alerta de estoque baixo</label><input type="number" id="alertaEstoqueBaixo"></div>
+    <div class="form-group"><label>Intervalo de verificação de alertas (segundos)</label><input type="number" id="intervaloAlertas"></div>
+  </div>
+
+  <!-- Aba Segurança -->
+  <div id="tab-seguranca" class="tab-pane">
+    <h3>Políticas de Segurança</h3>
+    <div class="form-group"><label>Tempo de sessão (minutos, 0 = ilimitado)</label><input type="number" id="tempoSessao"></div>
+    <div class="form-group"><label>Exigir 2FA (sim/não)</label><select id="exigir2FA"><option value="false">Não</option><option value="true">Sim</option></select></div>
+    <div class="form-group"><label>Bloquear usuário após tentativas inválidas</label><input type="number" id="maxTentativasLogin"></div>
+    <div class="form-group"><label>Registrar todos os logs de acesso (sim/não)</label><select id="logAcesso"><option value="true">Sim</option><option value="false">Não</option></select></div>
+  </div>
+
+  <!-- Aba Integrações -->
+  <div id="tab-integracoes" class="tab-pane">
+    <h3>Integração com Sistemas Externos</h3>
+    <div class="form-group"><label>API do ERP (URL)</label><input type="url" id="apiERP" placeholder="https://..."></div>
+    <div class="form-group"><label>Chave de API (opcional)</label><input type="text" id="apiKey" placeholder="Chave de acesso"></div>
+    <div class="form-group"><label>Webhook de notificações (URL)</label><input type="url" id="webhookNotificacoes" placeholder="https://..."></div>
+    <div class="form-group"><label>Horário de sincronização automática</label><input type="time" id="sincronizacaoHorario"></div>
+    <div class="form-group"><label>Integração com prontuário eletrônico (sim/não)</label><select id="integracaoProntuario"><option value="false">Não</option><option value="true">Sim</option></select></div>
+  </div>
+
+  <hr>
+  <button id="btnSalvarConfig" class="btn-salvar">💾 Salvar todas as configurações</button>
+  <div id="statusMsg" class="status-msg"></div>
+</div>
+
+<script type="module" src="configuracoes.js"></script>
+</body>
+</html>

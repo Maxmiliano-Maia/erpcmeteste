@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Montagem de Kits - CME</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    .logo { font-size: 1.5rem; font-weight: bold; padding: 12px 0; }
+    .menu { display: flex; flex-wrap: wrap; gap: 5px; }
+    @media (max-width: 768px) { .topbar { flex-direction: column; } .menu { justify-content: center; } .dropdown-content { position: static; } .dropdown-menu:hover .dropdown-content { display: none; } }
+    .container { max-width: 1400px; margin: 20px auto; padding: 0 20px; }
+    .card { background: white; border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .form-group { margin-bottom: 15px; }
+    .form-group label { display: block; font-weight: bold; margin-bottom: 5px; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 6px; }
+    button { padding: 8px 16px; border-radius: 6px; cursor: pointer; border: none; }
+    .btn-primary { background: #007bff; color: white; }
+    .btn-success { background: #28a745; color: white; }
+    .btn-warning { background: #ffc107; color: #333; }
+    .btn-danger { background: #dc3545; color: white; }
+    .btn-secondary { background: #6c757d; color: white; }
+    table { width: 100%; border-collapse: collapse; background: white; margin-top: 10px; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+    th { background: #343a40; color: white; }
+    .badge { display: inline-block; padding: 4px 8px; border-radius: 12px; font-size: 12px; }
+    .badge-pendente { background: #ffc107; color: #333; }
+    .badge-montagem { background: #17a2b8; color: white; }
+    .badge-montado { background: #007bff; color: white; }
+    .badge-esterilizacao { background: #6c757d; color: white; }
+    .badge-pronto { background: #28a745; color: white; }
+    .badge-usado { background: #dc3545; color: white; }
+    .tabs { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 1px solid #ddd; flex-wrap: wrap; }
+    .tab { padding: 10px 20px; cursor: pointer; background: #f1f1f1; border-radius: 8px 8px 0 0; }
+    .tab.active { background: #007bff; color: white; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+  </style>
+</head>
+<body>
+<div class="topbar">
+  <div class="logo">⚕️ Montagem de Kits</div>
+  <div class="menu">
+    <div class="dropdown-menu"><span>📦 Fluxo</span><div class="dropdown-content"><span onclick="window.location.href='index.html'">📦 Fluxo de Materiais</span><span onclick="window.location.href='materiais_cadastro.html'">📋 Catálogo</span><span onclick="window.location.href='kits_gerenciamento.html'">💼 Kits</span><span onclick="window.location.href='kits_cirurgicos.html'">⚕️ Montagem de Kits</span><span onclick="window.location.href='lotes.html'">🏷️ Gestão de Lotes</span><span onclick="window.location.href='estoque.html'">🏗️ Estoque</span></div></div>
+    <div class="dropdown-menu"><span>⚙️ Processos</span><div class="dropdown-content"><span onclick="window.location.href='esterilizacao.html'">🔬 Esterilização</span><span onclick="window.location.href='equipamentos.html'">🔧 Equipamentos</span></div></div>
+    <div class="dropdown-menu"><span>📋 Qualidade</span><div class="dropdown-content"><span onclick="window.location.href='nao_conformidades.html'">⚠️ Não Conformidades</span><span onclick="window.location.href='pops_checklists.html'">📋 POPs</span><span onclick="window.location.href='educacao_permanente.html'">📚 Educação</span></div></div>
+    <div class="dropdown-menu"><span>📊 Monitoramento</span><div class="dropdown-content"><span onclick="window.location.href='dashboard.html'">📊 Painel Gerencial</span><span onclick="window.location.href='relatorios.html'">📈 Relatórios</span><span onclick="window.location.href='logs_auditoria.html'">📜 Auditoria</span><span onclick="window.location.href='rastreamento_paciente.html'">👤 Rastreamento</span></div></div>
+  </div>
+  <div class="usuario" id="usuarioMenu"><span id="nomeUsuario">Usuário</span> ▼<div class="dropdown" id="dropdownMenu"><div id="meuPerfil" onclick="window.location.href='perfil.html'">👤 Meu Perfil</div><div id="btnConfiguracoes" onclick="window.location.href='configuracoes.html'">⚙️ Configurações</div><div id="btnUsuarios" style="display:none;">👥 Gerenciar Funcionários</div><div id="logout">🚪 Sair</div></div></div>
+</div>
+<div class="container">
+  <h1>⚕️ Solicitação e Montagem de Kits</h1>
+  <div class="tabs">
+    <div class="tab active" data-tab="solicitar">➕ Solicitar Kit</div>
+    <div class="tab" data-tab="tipos">📋 Tipos de Kits</div>
+    <div class="tab" data-tab="montagem">🔧 Montagem</div>
+    <div class="tab" data-tab="rastreio">🔍 Rastreio e Devolução</div>
+    <div class="tab" data-tab="indicadores">📊 Indicadores</div>
+  </div>
+  
+  <!-- ABA SOLICITAR -->
+  <div id="tab-solicitar" class="tab-pane active">
+    <div class="card">
+      <h2>📝 Nova Solicitação</h2>
+      <div class="form-group"><label>Setor solicitante</label><input type="text" id="solicitanteSetor" value="Centro Cirúrgico"></div>
+      <div class="form-group"><label>Profissional solicitante</label><input type="text" id="solicitanteProfissional" placeholder="Dr. Silva"></div>
+      <div class="form-group"><label>Procedimento cirúrgico</label><input type="text" id="procedimento" placeholder="Ex: Colecistectomia"></div>
+      <div class="form-group"><label>Tipo de kit</label><select id="tipoKitSelect"></select></div>
+      <div class="form-group"><label>Quantidade</label><input type="number" id="quantidadeSolicitada" value="1" min="1"></div>
+      <div class="form-group"><label>Prioridade</label><select id="prioridade"><option value="eletiva">Eletiva</option><option value="urgente">Urgente</option></select></div>
+      <div class="form-group"><label>Observações</label><textarea id="obsSolicitacao"></textarea></div>
+      <button id="btnSalvarSolicitacao" class="btn-primary">📤 Solicitar Kit</button>
+    </div>
+    <div class="card">
+      <h2>📋 Solicitações</h2>
+      <table id="tabelaSolicitacoes">
+        <thead><tr><th>ID</th><th>Setor</th><th>Solicitante</th><th>Data/Hora</th><th>Procedimento</th><th>Kit</th><th>Qtd</th><th>Prioridade</th><th>Status</th><th>Ações</th></tr></thead>
+        <tbody id="tbodySolicitacoes"></tbody>
+      </table>
+    </div>
+  </div>
+  
+  <!-- ABA TIPOS DE KITS -->
+  <div id="tab-tipos" class="tab-pane">
+    <div class="card">
+      <h2>➕ Novo Tipo de Kit</h2>
+      <div class="form-group"><label>Nome</label><input type="text" id="novoTipoNome"></div>
+      <div class="form-group"><label>Descrição</label><textarea id="novoTipoDesc"></textarea></div>
+      <div class="form-group"><label>Versão</label><input type="text" id="novoTipoVersao" value="1.0"></div>
+      <h3>Materiais do Kit</h3>
+      <div id="materiaisTipoContainer"></div>
+      <button id="btnAdicionarMaterialTipo" class="btn-secondary">➕ Adicionar Material</button>
+      <button id="btnSalvarTipoKit" class="btn-primary">💾 Salvar Kit</button>
+    </div>
+    <div class="card">
+      <h2>📦 Tipos Cadastrados</h2>
+      <table id="tabelaTipos"><thead><tr><th>Nome</th><th>Versão</th><th>Materiais</th><th>Ações</th></tr></thead><tbody id="tbodyTipos"></tbody></table>
+    </div>
+  </div>
+  
+  <!-- ABA MONTAGEM -->
+  <div id="tab-montagem" class="tab-pane">
+    <div class="card">
+      <h2>🔧 Montagem de Kits</h2>
+      <div id="checklistMontagem"></div>
+      <div id="camposMontagemContainer" style="display: none; margin-top: 20px;">
+        <div class="form-group"><label>Responsável pela montagem</label><input type="text" id="responsavelMontagem"></div>
+        <div class="form-group"><label>Responsável pela conferência</label><input type="text" id="responsavelConferencia"></div>
+        <div class="form-group"><label>📍 Destino do Kit (após montagem)</label>
+          <select id="destinoKitSelect">
+            <option value="almoxarifado" selected>🏠 Almoxarifado Central</option>
+            <option value="estoque_AC">🏥 Estoque AC - Alojamento Conjunto</option>
+            <option value="estoque_CCC">🏥 Estoque CCC - Clínica Cirúrgica</option>
+            <option value="estoque_CO">🏥 Estoque CO - Centro Obstétrico</option>
+            <option value="estoque_AMB">🏥 Estoque AMB - Ambulatório</option>
+            <option value="estoque_BL">🏥 Estoque BL - Banco de Leite</option>
+            <option value="estoque_EF">🏥 Estoque EF - Enfermaria</option>
+            <option value="estoque_CC">🏥 Estoque CC - Centro Cirúrgico</option>
+            <option value="arsenal_critico">🔴 Arsenal Crítico</option>
+            <option value="arsenal_nao_critico">📦 Arsenal Não Crítico</option>
+            <option value="esterilizar">🔥 Esterilizar</option>
+          </select>
+        </div>
+        <button id="btnFinalizarMontagem" class="btn-success">✅ Finalizar Montagem e Conferência</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>📦 Kits Montados e Prontos</h2>
+      <table id="tabelaMontagens">
+        <thead><tr><th>ID (resumido)</th><th>Nº Pedido</th><th>Kit</th><th>Montagem</th><th>Status</th><th>Conferência</th><th>Ações</th></tr></thead>
+        <tbody id="tbodyMontagens"></tbody>
+      </table>
+    </div>
+  </div>
+  
+  <!-- ABA RASTREIO E DEVOLUÇÃO (CORRIGIDA) -->
+  <div id="tab-rastreio" class="tab-pane">
+    <div class="card">
+      <h2>🔍 Rastrear Kit por ID ou Nº Pedido</h2>
+      <div class="form-group">
+        <label>ID da Montagem ou Nº Pedido</label>
+        <input type="text" id="rastreioId" placeholder="Ex: PED-001 ou id da montagem">
+      </div>
+      <button id="btnRastrear" class="btn-primary">🔍 Rastrear</button>
+      <div id="resultadoRastreio" style="margin-top: 20px;"></div>
+    </div>
+    <div class="card">
+      <h2>🔄 Registrar Devolução de Kit</h2>
+      <div class="form-group">
+        <label>Selecione o Kit</label>
+        <select id="devolucaoMontagemId"></select>
+      </div>
+      <div class="form-group">
+        <label>Itens faltantes ou danificados</label>
+        <textarea id="devolucaoObs" placeholder="Descreva itens faltantes/danificados"></textarea>
+      </div>
+      <button id="btnRegistrarDevolucao" class="btn-warning">🔄 Registrar Devolução</button>
+    </div>
+    <div class="card">
+      <h2>📜 Histórico de Uso/Devolução dos Kits</h2>
+      <table id="tabelaHistoricoKits">
+        <thead><tr><th>Kit</th><th>Data/Hora</th><th>Setor</th><th>Paciente</th><th>Tipo</th><th>Observações</th></tr></thead>
+        <tbody id="tbodyHistoricoKits"></tbody>
+      </table>
+    </div>
+  </div>
+  
+  <!-- ABA INDICADORES (ainda sem conteúdo, mas pode ser implementado) -->
+  <div id="tab-indicadores" class="tab-pane">
+    <div class="card">
+      <h2>📊 Indicadores de Desempenho</h2>
+      <p>Em desenvolvimento – em breve gráficos e métricas de produtividade, taxa de não conformidade, etc.</p>
+    </div>
+  </div>
+  
+</div>
+<script type="module" src="kits_cirurgicos.js"></script>
+</body>
+</html>

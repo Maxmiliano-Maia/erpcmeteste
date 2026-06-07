@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Sistema de Controle de Materiais</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Sistema de controle de materiais hospitalares">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Estilos complementares para os novos painéis – compatíveis com style.css */
+    .barra-acoes-superior {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      align-items: flex-end;
+      background: #f8f9fa;
+      padding: 15px 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    
+    .btn-limpar-pesquisa {
+      background: #6c757d;
+      border: none;
+      color: white;
+      border-radius: 6px;
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+    /* Painéis de funcionalidades extras */
+    .painel-extra {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      background: #f1f3f5;
+      padding: 15px 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .painel-extra > div {
+      background: white;
+      border-radius: 10px;
+      padding: 12px 18px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      flex: 1;
+      min-width: 220px;
+    }
+    .painel-extra h4 {
+      margin: 0 0 10px 0;
+      font-size: 16px;
+      color: #343a40;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .painel-extra input, .painel-extra select {
+      width: 100%;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      border: 1px solid #ced4da;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    .painel-extra button {
+      background-color: #007bff;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 500;
+      width: 100%;
+      transition: 0.2s;
+    }
+    .painel-extra button:hover {
+      background-color: #0069d9;
+    }
+    .painel-devolucao button {
+      background-color: #fd7e14;
+    }
+    .painel-devolucao button:hover {
+      background-color: #e76c0c;
+    }
+    @media (max-width: 800px) {
+      .barra-acoes-superior, .painel-extra {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">📦 Fluxo de Materiais</div>
+  <div class="menu">
+  <!-- Dropdown Fluxo -->
+  <div class="dropdown-menu">
+    <span>📦 Fluxo</span>
+    <div class="dropdown-content">
+      <span onclick="window.location.href='index.html'">📦 Fluxo de Materiais</span>
+      <span onclick="window.location.href='materiais_cadastro.html'">📋 Catálogo</span>
+      <span onclick="window.location.href='kits_gerenciamento.html'">💼 Kits</span>
+      <span onclick="window.location.href='kits_cirurgicos.html'">⚕️ Montagem de Kits</span>
+      <span onclick="window.location.href='lotes.html'">🏷️ Gestão de Lotes</span>
+      <span onclick="window.location.href='estoque.html'">🏗️ Estoque</span>
+    </div>
+  </div>
+
+  <!-- Dropdown Processos -->
+  <div class="dropdown-menu">
+    <span>⚙️ Processos</span>
+    <div class="dropdown-content">
+      <span onclick="window.location.href='esterilizacao.html'">🔬 Esterilização</span>
+      <span onclick="window.location.href='equipamentos.html'">🔧 Equipamentos</span>
+    </div>
+  </div>
+
+  <!-- Dropdown Qualidade -->
+  <div class="dropdown-menu">
+    <span>📋 Qualidade</span>
+    <div class="dropdown-content">
+      <span onclick="window.location.href='nao_conformidades.html'">⚠️ Não Conformidades</span>
+      <span onclick="window.location.href='pops_checklists.html'">📋 POPs e Checklists</span>
+      <span onclick="window.location.href='educacao_permanente.html'">📚 Educação</span>
+    </div>
+  </div>
+
+  <!-- Dropdown Monitoramento -->
+  <div class="dropdown-menu">
+    <span>📊 Monitoramento</span>
+    <div class="dropdown-content">
+      <span onclick="window.location.href='dashboard.html'">📊 Painel Gerencial</span>
+      <span onclick="window.location.href='relatorios.html'">📈 Relatórios</span>
+      <span onclick="window.location.href='logs_auditoria.html'">📜 Auditoria</span>
+      <span onclick="window.location.href='rastreamento_paciente.html'">👤 Rastreamento</span>
+    </div>
+  </div>
+
+</div>
+  <div class="usuario" id="usuarioMenu">
+    <span id="nomeUsuario">Usuário</span> ▼
+    <div class="dropdown" id="dropdownMenu">
+      <div id="meuPerfil" onclick="window.location.href='perfil.html'">👤 Meu Perfil</div>
+      <div id="btnConfiguracoes" onclick="window.location.href='configuracoes.html'">⚙️ Configurações</div>
+      <div id="btnUsuarios" style="display:none;">👥 Gerenciar Funcionários</div>
+      <div id="logout">🚪 Sair</div>
+    </div>
+  </div>
+</div>
+
+<div id="infoUsuario"></div>
+
+<!-- Barra de ações principal (cadastro, kit, pesquisa) -->
+<div class="barra-acoes-superior">
+  <div class="grupo-cadastro">
+    <input type="text" id="descricao" placeholder="📝 Material (ex: Pinça Kelly)" autocomplete="off">
+    <input type="number" id="quantidade" value="1" min="1" placeholder="Qtd">
+    <button id="btnCadastrar" class="btn-cadastrar">+ Adicionar</button>
+  </div>
+
+  <div class="grupo-pesquisa">
+    <div class="pesquisa-container">
+      <input type="text" id="pesquisa" placeholder="🔍 Pesquisar lote, material ou kit...">
+      <button id="btnLimparPesquisa" class="btn-limpar-pesquisa" title="Limpar pesquisa">✖</button>
+    </div>
+  </div>
+</div>
+
+<div class="coluna" id="em_uso">
+  <div class="coluna-header">
+    <span>📤 EM USO</span>
+    <span class="contador" id="count-em_uso">0</span>
+  </div>
+  <div class="lista-materiais"></div>
+</div>
+
+<!-- Kanban de fluxo -->
+<div id="painel">
+  <div class="grupo">
+    <h2>🧼 Expurgo</h2>
+    <div class="coluna" id="conferencia">
+      <h3>Conferência <button class="btn-historico" onclick="avancarColuna('conferencia')">➡</button><span class="contador" id="count-conferencia">0</span></h3>
+    </div>
+    <div class="coluna" id="lavagem">
+      <h3>Lavagem <button class="btn-historico" onclick="avancarColuna('lavagem')">➡</button><span class="contador" id="count-lavagem">0</span></h3>
+    </div>
+    <div class="coluna" id="desinfeccao">
+      <h3>Desinfecção <button class="btn-historico" onclick="avancarColuna('desinfeccao')">➡</button><span class="contador" id="count-desinfeccao">0</span></h3>
+    </div>
+  </div>
+
+  <div class="grupo">
+    <h2>⚕️ Área de Preparo</h2>
+    <div class="coluna" id="semi_critico">
+      <h3>Material Semi-crítico <button class="btn-historico" onclick="avancarColuna('semi_critico')">➡</button><span class="contador" id="count-semi_critico">0</span></h3>
+    </div>
+    <div class="coluna" id="nao_critico">
+      <h3>Material Não-crítico <button class="btn-historico" onclick="avancarColuna('nao_critico')">➡</button><span class="contador" id="count-nao_critico">0</span></h3>
+    </div>
+    <div class="coluna" id="critico">
+      <h3>Material Crítico <button class="btn-historico" onclick="avancarColuna('critico')">➡</button><span class="contador" id="count-critico">0</span></h3>
+    </div>
+  </div>
+
+  <div class="grupo">
+    <h2>📦 Organizar e Identificar</h2>
+    <div class="coluna" id="esterilizar">
+      <h3>Esterilizar <button class="btn-historico" onclick="avancarColuna('esterilizar')">➡</button><span class="contador" id="count-esterilizar">0</span></h3>
+    </div>
+    <div class="coluna" id="arsenal_nao_critico">
+      <h3>📦 Arsenal (Semi e Não-críticos) <span class="contador" id="count-arsenal_nao_critico">0</span></h3>
+    </div>
+    <div class="coluna" id="arsenal_critico">
+      <h3>🔴 Arsenal (Críticos) <span class="contador" id="count-arsenal_critico">0</span></h3>
+    </div>
+  </div>
+</div>
+
+<!-- Modais -->
+<div id="modalHistorico" style="display: none;">
+  <div>
+    <h2>📜 Histórico do Material</h2>
+    <div id="timeline"></div>
+    <button onclick="fecharHistorico()" style="width: 100%;">Fechar</button>
+  </div>
+</div>
+
+<div id="modalSelecionarItem" style="display: none;">
+  <div>
+    <h3>📦 Itens do Lote</h3>
+    <div id="listaItensLote"></div>
+    <button id="btnFecharModalItem" style="margin-top: 15px;">Cancelar</button>
+  </div>
+</div>
+
+<!-- Painéis de funcionalidades extras: Vincular Paciente, Rastrear Lote, Devolver -->
+<div class="painel-extra" style="display: none;">
+  <div class="painel-vinculo">
+    <h4>📌 Vincular a paciente</h4>
+    <input type="text" id="pacienteId" placeholder="ID do paciente">
+    <select id="setorClinico">
+      <option value="AC">Alojamento Conjunto</option>
+      <option value="CCC">Clínica Cirúrgica</option>
+      <option value="CO">Centro Obstétrico</option>
+      <option value="AMB">Ambulatório</option>
+      <option value="BL">Banco de Leite</option>
+      <option value="EF">Enfermaria</option>
+      <option value="CC">Centro Cirúrgico</option>
+    </select>
+    <button id="btnVincular">Vincular material selecionado</button>
+  </div>
+
+  <div class="painel-rastreio">
+    <h4>🔍 Rastrear lote</h4>
+    <input type="text" id="loteRastreio" placeholder="Número do lote">
+    <button id="btnRastrear">Rastrear percurso</button>
+  </div>
+
+  <div class="painel-devolucao">
+    <h4>↩️ Devolver material em uso</h4>
+    <button id="btnDevolver">Devolver selecionado</button>
+  </div>
+</div>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Relatórios Avançados - CME</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .filtros-bar { display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 20px; background: #f8f9fa; padding: 15px; border-radius: 8px; }
+    .filtros-bar input, .filtros-bar select, .filtros-bar button { padding: 8px 12px; border-radius: 6px; border: 1px solid #ccc; }
+    .btn-export { background: #28a745; color: white; border: none; cursor: pointer; }
+    .tabela-relatorio { width: 100%; border-collapse: collapse; background: white; }
+    .tabela-relatorio th, .tabela-relatorio td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+    .tabela-relatorio th { background: #343a40; color: white; }
+    .card { margin-bottom: 20px; background: white; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .card-header { padding: 12px 16px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; }
+    .card-content { padding: 16px; }
+    .btn-primary { background: #007bff; color: white; border: none; cursor: pointer; }
+    .btn-primary:hover { background: #0069d9; }
+    /* Estilos para dropdown do usuário */
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">📊 Relatórios Avançados</div>
+  <div class="menu">
+    <!-- Dropdown Fluxo -->
+    <div class="dropdown-menu">
+      <span>📦 Fluxo</span>
+      <div class="dropdown-content">
+        <span onclick="window.location.href='index.html'">📦 Fluxo de Materiais</span>
+        <span onclick="window.location.href='materiais_cadastro.html'">📋 Catálogo</span>
+        <span onclick="window.location.href='kits_gerenciamento.html'">💼 Kits</span>
+        <span onclick="window.location.href='kits_cirurgicos.html'">⚕️ Montagem de Kits</span>
+        <span onclick="window.location.href='lotes.html'">🏷️ Gestão de Lotes</span>
+        <span onclick="window.location.href='estoque.html'">🏗️ Estoque</span>
+      </div>
+    </div>
+    <!-- Dropdown Processos -->
+    <div class="dropdown-menu">
+      <span>⚙️ Processos</span>
+      <div class="dropdown-content">
+        <span onclick="window.location.href='esterilizacao.html'">🔬 Esterilização</span>
+        <span onclick="window.location.href='equipamentos.html'">🔧 Equipamentos</span>
+      </div>
+    </div>
+    <!-- Dropdown Qualidade -->
+    <div class="dropdown-menu">
+      <span>📋 Qualidade</span>
+      <div class="dropdown-content">
+        <span onclick="window.location.href='nao_conformidades.html'">⚠️ Não Conformidades</span>
+        <span onclick="window.location.href='pops_checklists.html'">📋 POPs e Checklists</span>
+        <span onclick="window.location.href='educacao_permanente.html'">📚 Educação</span>
+      </div>
+    </div>
+    <!-- Dropdown Monitoramento -->
+    <div class="dropdown-menu">
+      <span>📊 Monitoramento</span>
+      <div class="dropdown-content">
+        <span onclick="window.location.href='dashboard.html'">📊 Painel Gerencial</span>
+        <span onclick="window.location.href='relatorios.html'">📈 Relatórios</span>
+        <span onclick="window.location.href='logs_auditoria.html'">📜 Auditoria</span>
+        <span onclick="window.location.href='rastreamento_paciente.html'">👤 Rastreamento</span>
+      </div>
+    </div>
+
+  </div>
+  <div class="usuario" id="usuarioMenu">
+    <span id="nomeUsuario">Usuário</span> ▼
+    <div class="dropdown" id="dropdownMenu">
+      <div id="meuPerfil" onclick="window.location.href='perfil.html'">👤 Meu Perfil</div>
+      <div id="btnConfiguracoes">⚙️ Configurações</div>
+      <div id="btnUsuarios" style="display:none;">👥 Gerenciar Funcionários</div>
+      <div id="logout">🚪 Sair</div>
+    </div>
+  </div>
+</div>
+
+<div class="dashboard-container">
+  <h1>📊 Relatórios Gerenciais</h1>
+  <div class="filtros-bar">
+    <input type="date" id="dataInicio" placeholder="Data início">
+    <input type="date" id="dataFim" placeholder="Data fim">
+    <select id="filtroMaterial"><option value="">Todos materiais</option></select>
+    <select id="filtroUsuario"><option value="">Todos operadores</option></select>
+    <button id="btnAplicarFiltros" class="btn-primary">🔍 Aplicar filtros</button>
+    <button id="btnExportarCSV" class="btn-export">📄 Exportar CSV</button>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3>📦 Movimentações</h3></div>
+    <div class="card-content"><div id="movimentacoesTabela" style="overflow-x: auto;">Carregando...</div></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h3>📊 Consumo por material</h3></div>
+    <div class="card-content"><div id="consumoTabela">Carregando...</div></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h3>👥 Produtividade por operador</h3></div>
+    <div class="card-content"><div id="produtividadeTabela">Carregando...</div></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h3>⏱️ Tempo médio de processamento</h3></div>
+    <div class="card-content"><div id="tempoProcessamento">Carregando...</div></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h3>📊 Consumo por material (gráfico)</h3></div>
+    <div class="card-content"><canvas id="graficoConsumo" width="400" height="200"></canvas></div>
+  </div>
+</div>
+
+<script type="module" src="relatorios.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Meu Perfil - CME</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="style.css">
+  <style>
+   
+   /* Container do perfil */
+    .perfil-container {
+      max-width: 800px;
+      margin: 40px auto;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      overflow: hidden;
+    }
+    .perfil-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 30px;
+      text-align: center;
+    }
+    .perfil-header h1 { margin-bottom: 10px; }
+    .perfil-body { padding: 30px; }
+    .form-group { margin-bottom: 20px; }
+    .form-group label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 5px;
+      color: #555;
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+    .form-group input:focus { border-color: #667eea; outline: none; }
+    .btn-salvar {
+      background: #28a745;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      width: 100%;
+    }
+    .btn-salvar:hover { background: #218838; }
+    .btn-alterar-senha {
+      background: #ffc107;
+      color: #333;
+      margin-top: 10px;
+    }
+    .mensagem {
+      margin-top: 15px;
+      padding: 10px;
+      border-radius: 6px;
+      display: none;
+    }
+    .sucesso { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    .erro { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+    .info {
+      background: #e2f0fb;
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">👤 Perfil</div>
+  <div class="menu">
+  <!-- Dropdown Fluxo -->
+  <div class="dropdown-menu">
+    <span>📦 Perfil</span>
+    <div class="dropdown-content">
+      <span onclick="window.location.href='index.html'">📦 Fluxo de Materiais</span>
+      <span onclick="window.location.href='materiais_cadastro.html'">📋 Catálogo</span>
+      <span onclick="window.location.href='kits_gerenciamento.html'">💼 Kits</span>
+      <span onclick="window.location.href='kits_cirurgicos.html'">⚕️ Montagem de Kits</span>
+      <span onclick="window.location.href='lotes.html'">🏷️ Gestão de Lotes</span>
+      <span onclick="window.location.href='estoque.html'">🏗️ Estoque</span>
+    </div>
+  </div>
+
+  <!-- Dropdown Processos -->
+  <div class="dropdown-menu">
+    <span>⚙️ Processos</span>
+    <div class="dropdown-content">
+      <span onclick="window.location.href='esterilizacao.html'">🔬 Esterilização</span>
+      <span onclick="window.location.href='equipamentos.html'">🔧 Equipamentos</span>
+    </div>
+  </div>
+
+  <!-- Dropdown Qualidade -->
+  <div class="dropdown-menu">
+    <span>📋 Qualidade</span>
+    <div class="dropdown-content">
+      <span onclick="window.location.href='nao_conformidades.html'">⚠️ Não Conformidades</span>
+      <span onclick="window.location.href='pops_checklists.html'">📋 POPs e Checklists</span>
+      <span onclick="window.location.href='educacao_permanente.html'">📚 Educação</span>
+    </div>
+  </div>
+
+  <!-- Dropdown Monitoramento -->
+  <div class="dropdown-menu">
+    <span>📊 Monitoramento</span>
+    <div class="dropdown-content">
+      <span onclick="window.location.href='dashboard.html'">📊 Painel Gerencial</span>
+      <span onclick="window.location.href='relatorios.html'">📈 Relatórios</span>
+      <span onclick="window.location.href='logs_auditoria.html'">📜 Auditoria</span>
+      <span onclick="window.location.href='rastreamento_paciente.html'">👤 Rastreamento</span>
+    </div>
+  </div>
+
+  </div>
+  <div class="usuario" id="usuarioMenu">
+    <span id="nomeUsuario">Usuário</span> ▼
+    <div class="dropdown" id="dropdownMenu">
+      <div id="meuPerfil" onclick="window.location.href='perfil.html'">👤 Meu Perfil</div>
+      <div id="btnConfiguracoes" onclick="window.location.href='configuracoes.html'">⚙️ Configurações</div>
+      <div id="btnUsuarios" style="display:none;" onclick="window.location.href='usuarios.html'">👥 Funcionários</div>
+      <div id="logout" onclick="window.location.href='logout.html'">🚪 Sair</div>
+    </div>
+  </div>
+</div>
+
+<div class="perfil-container">
+  <div class="perfil-header">
+    <h1>📋 Meu Perfil</h1>
+    <p>Gerencie suas informações pessoais</p>
+  </div>
+  <div class="perfil-body">
+    <div class="info">
+      🔐 <strong>Email:</strong> <span id="emailInfo">carregando...</span>
+    </div>
+    <form id="formPerfil">
+      <div class="form-group">
+        <label>Nome completo *</label>
+        <input type="text" id="nome" placeholder="Seu nome completo" required>
+      </div>
+      <div class="form-group">
+        <label>Telefone (WhatsApp)</label>
+        <input type="tel" id="telefone" placeholder="(00) 00000-0000">
+      </div>
+      <div class="form-group">
+        <label>Setor de trabalho</label>
+        <select id="area">
+          <option value="">Selecione...</option>
+          <option value="expurgo">Expurgo</option>
+          <option value="preparo">Preparo</option>
+          <option value="organizacao">Organização</option>
+          <option value="arsenal">Arsenal</option>
+          <option value="enfermagem">Enfermagem</option>
+          <option value="admin">Administração</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Permissão</label>
+        <select id="permissao" disabled>
+          <option value="usuario">Usuário</option>
+          <option value="admin">Administrador</option>
+        </select>
+        <small style="color: #666;">* A permissão só pode ser alterada por um administrador.</small>
+      </div>
+      <button type="submit" class="btn-salvar">💾 Salvar alterações</button>
+    </form>
+    <button id="btnAlterarSenha" class="btn-salvar btn-alterar-senha">🔑 Alterar senha</button>
+    <div id="mensagem" class="mensagem"></div>
+  </div>
+</div>
+
+<script type="module" src="perfil.js"></script>
+</body>
+</html>

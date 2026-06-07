@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Controle de Esterilização - CME</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="logo">🔬 Controle de Esterilização</div>
+    <div class="menu">
+  <!-- Dropdown Fluxo -->
+  <div class="dropdown-menu">
+    <span>📦 Fluxo</span>
+    <div class="dropdown-content">
+      <span onclick="window.location.href='index.html'">📦 Fluxo de Materiais</span>
+      <span onclick="window.location.href='materiais_cadastro.html'">📋 Catálogo</span>
+      <span onclick="window.location.href='kits_gerenciamento.html'">💼 Kits</span>
+      <span onclick="window.location.href='kits_cirurgicos.html'">⚕️ Montagem de Kits</span>
+      <span onclick="window.location.href='lotes.html'">🏷️ Gestão de Lotes</span>
+      <span onclick="window.location.href='estoque.html'">🏗️ Estoque</span>
+    </div>
+  </div>
+
+  <!-- Dropdown Processos -->
+  <div class="dropdown-menu">
+    <span>⚙️ Processos</span>
+    <div class="dropdown-content">
+      <span onclick="window.location.href='esterilizacao.html'">🔬 Esterilização</span>
+      <span onclick="window.location.href='equipamentos.html'">🔧 Equipamentos</span>
+    </div>
+  </div>
+
+  <!-- Dropdown Qualidade -->
+  <div class="dropdown-menu">
+    <span>📋 Qualidade</span>
+    <div class="dropdown-content">
+      <span onclick="window.location.href='nao_conformidades.html'">⚠️ Não Conformidades</span>
+      <span onclick="window.location.href='pops_checklists.html'">📋 POPs e Checklists</span>
+      <span onclick="window.location.href='educacao_permanente.html'">📚 Educação</span>
+    </div>
+  </div>
+
+  <!-- Dropdown Monitoramento -->
+  <div class="dropdown-menu">
+    <span>📊 Monitoramento</span>
+    <div class="dropdown-content">
+      <span onclick="window.location.href='dashboard.html'">📊 Painel Gerencial</span>
+      <span onclick="window.location.href='relatorios.html'">📈 Relatórios</span>
+      <span onclick="window.location.href='logs_auditoria.html'">📜 Auditoria</span>
+      <span onclick="window.location.href='rastreamento_paciente.html'">👤 Rastreamento</span>
+    </div>
+  </div>
+
+</div>
+    <div class="usuario" id="usuarioMenu">
+      <span id="nomeUsuario">Usuário</span> ▼
+      <div class="dropdown" id="dropdownMenu">
+        <div id="meuPerfil" onclick="window.location.href='perfil.html'">👤 Meu Perfil</div>
+        <div id="btnConfiguracoes" onclick="window.location.href='configuracoes.html'">⚙️ Configurações</div>
+        <div id="btnUsuarios" style="display:none;">👥 Gerenciar Funcionários</div>
+        <div id="logout">🚪 Sair</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="app"></div>
+
+  <script type="module">
+    import { auth, db } from "./firebase.js";
+    import { logout, verificarUsuarioAtivo } from './auth.js';
+    import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+    import { ref, get } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+    import { initEsterilizacao, getEsterilizacaoHTML } from "./esterilizacao.js";
+    
+    let isAdmin = false;
+    
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.location.href = "login.html";
+        return;
+      }
+      
+      const isActive = await verificarUsuarioAtivo(user);
+      if (!isActive) {
+        window.location.href = "login.html";
+        return;
+      }
+      
+      const snap = await get(ref(db, `usuarios/${user.uid}`));
+      const dados = snap.val();
+      
+      document.getElementById("nomeUsuario").textContent = dados?.nome || user.email;
+      isAdmin = dados?.permissao === "admin";
+      
+      const btnUsuarios = document.getElementById("btnUsuarios");
+      if (isAdmin && btnUsuarios) {
+        btnUsuarios.style.display = "inline-block";
+        btnUsuarios.onclick = () => window.location.href = "usuarios.html";
+      }
+      
+      document.getElementById("app").innerHTML = getEsterilizacaoHTML();
+      await initEsterilizacao();
+    });
+    
+    // Dropdown menu
+    const usuarioMenu = document.getElementById("usuarioMenu");
+    const dropdown = document.getElementById("dropdownMenu");
+    if (usuarioMenu && dropdown) {
+      usuarioMenu.addEventListener("click", (e) => {
+        e.stopPropagation();
+        dropdown.classList.toggle("show");
+      });
+      document.addEventListener("click", () => dropdown.classList.remove("show"));
+    }
+    
+    document.getElementById("logout")?.addEventListener("click", async () => {
+      await logout();
+      window.location.href = "login.html";
+    });
+  </script>
+</body>
+</html>

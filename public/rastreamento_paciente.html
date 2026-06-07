@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Rastreamento por Paciente - CME</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Container principal */
+    .rastreio-container { max-width: 1200px; margin: 20px auto; padding: 0 20px; }
+    .busca {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .busca input {
+      flex: 1;
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+    .busca button {
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 0 24px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.2s;
+    }
+    .busca button:hover { background: #0056b3; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 12px;
+      text-align: left;
+    }
+    th { background: #343a40; color: white; }
+    .sem-resultado {
+      text-align: center;
+      padding: 40px;
+      background: white;
+      border-radius: 12px;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">🏥 CME - Rastreamento</div>
+  <div class="menu">
+    <!-- Fluxo -->
+    <div class="dropdown-menu">
+      <span>📦 Fluxo</span>
+      <div class="dropdown-content">
+        <span onclick="window.location.href='index.html'">📦 Fluxo de Materiais</span>
+        <span onclick="window.location.href='materiais_cadastro.html'">📋 Catálogo</span>
+        <span onclick="window.location.href='kits_gerenciamento.html'">💼 Kits</span>
+        <span onclick="window.location.href='kits_cirurgicos.html'">⚕️ Montagem de Kits</span>
+        <span onclick="window.location.href='lotes.html'">🏷️ Gestão de Lotes</span>
+        <span onclick="window.location.href='estoque.html'">🏗️ Estoque</span>
+      </div>
+    </div>
+    <!-- Processos -->
+    <div class="dropdown-menu">
+      <span>⚙️ Processos</span>
+      <div class="dropdown-content">
+        <span onclick="window.location.href='esterilizacao.html'">🔬 Esterilização</span>
+        <span onclick="window.location.href='equipamentos.html'">🔧 Equipamentos</span>
+      </div>
+    </div>
+    <!-- Qualidade -->
+    <div class="dropdown-menu">
+      <span>📋 Qualidade</span>
+      <div class="dropdown-content">
+        <span onclick="window.location.href='nao_conformidades.html'">⚠️ Não Conformidades</span>
+        <span onclick="window.location.href='pops_checklists.html'">📋 POPs e Checklists</span>
+        <span onclick="window.location.href='educacao_permanente.html'">📚 Educação</span>
+      </div>
+    </div>
+    <!-- Monitoramento -->
+    <div class="dropdown-menu">
+      <span>📊 Monitoramento</span>
+      <div class="dropdown-content">
+        <span onclick="window.location.href='dashboard.html'">📊 Painel Gerencial</span>
+        <span onclick="window.location.href='relatorios.html'">📈 Relatórios</span>
+        <span onclick="window.location.href='logs_auditoria.html'">📜 Auditoria</span>
+        <span onclick="window.location.href='rastreamento_paciente.html'">👤 Rastreamento</span>
+      </div>
+    </div>
+
+  </div>
+  <div class="usuario" id="usuarioMenu">
+    <span id="nomeUsuario">Usuário</span> ▼
+    <div class="dropdown" id="dropdownMenu">
+      <div id="meuPerfil" onclick="window.location.href='perfil.html'">👤 Meu Perfil</div>
+      <div id="btnConfiguracoes" onclick="window.location.href='configuracoes.html'">⚙️ Configurações</div>
+      <div id="btnUsuarios" style="display:none;" onclick="window.location.href='usuarios.html'">👥 Gerenciar Funcionários</div>
+      <div id="logout">🚪 Sair</div>
+    </div>
+  </div>
+</div>
+
+<div class="rastreio-container">
+  <h1>👤 Rastreamento de Materiais por Paciente</h1>
+  <div class="busca">
+    <input type="text" id="pacienteId" placeholder="ID do paciente (ex: 12345)">
+    <button id="btnBuscar">🔍 Buscar</button>
+  </div>
+  <div id="resultado"></div>
+</div>
+
+<script type="module" src="rastreamento.js"></script>
+</body>
+</html>
