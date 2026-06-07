@@ -6,10 +6,10 @@
 }
 
 body {
-  font-family: 'Roboto', Arial, sans-serif;
+  font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
   margin: 20px;
   user-select: none;
-  background: linear-gradient(135deg, #9c7a1a 0%, #ADD8E6 100%);
+  background: linear-gradient(135deg, #aeb48a 0%, #b37a59 100%);
 }
 
 /* Tela de Login - Estilo original restaurado com azul */
@@ -547,7 +547,7 @@ select:focus {
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  background: linear-gradient(135deg, #d24d19, #724008);
+  background: linear-gradient(135deg, #27301c, #515216);
   padding: 8px 20px;
   border-radius: 12px;
   margin-bottom: 20px;
